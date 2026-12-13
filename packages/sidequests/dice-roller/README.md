@@ -14,11 +14,11 @@ Package: `@side-bits/sidequest-dice-roller` · Route: `/projects/dice-roller`
 
 ## Local development
 
-Run the whole site with `pnpm dev` from the repository root and open `/projects/dice-roller`.
+Run the whole site with `yarn dev` from the repository root and open `/projects/dice-roller`.
 
 ```sh
-pnpm --filter @side-bits/sidequest-dice-roller test
-pnpm --filter @side-bits/sidequest-dice-roller typecheck
+yarn workspace @side-bits/sidequest-dice-roller test
+yarn workspace @side-bits/sidequest-dice-roller typecheck
 ```
 
 ## How it works

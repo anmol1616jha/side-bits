@@ -14,11 +14,11 @@ Package: `@side-bits/sidequest-tiny-text-lab` · Route: `/projects/tiny-text-lab
 
 ## Local development
 
-Run the whole site with `pnpm dev` from the repository root and open `/projects/tiny-text-lab`.
+Run the whole site with `yarn dev` from the repository root and open `/projects/tiny-text-lab`.
 
 ```sh
-pnpm --filter @side-bits/sidequest-tiny-text-lab test
-pnpm --filter @side-bits/sidequest-tiny-text-lab typecheck
+yarn workspace @side-bits/sidequest-tiny-text-lab test
+yarn workspace @side-bits/sidequest-tiny-text-lab typecheck
 ```
 
 ## How it works

@@ -14,11 +14,11 @@ Package: `@side-bits/sidequest-word-generator` · Route: `/projects/word-generat
 
 ## Local development
 
-Run the whole site with `pnpm dev` from the repository root and open `/projects/word-generator`.
+Run the whole site with `yarn dev` from the repository root and open `/projects/word-generator`.
 
 ```sh
-pnpm --filter @side-bits/sidequest-word-generator test
-pnpm --filter @side-bits/sidequest-word-generator typecheck
+yarn workspace @side-bits/sidequest-word-generator test
+yarn workspace @side-bits/sidequest-word-generator typecheck
 ```
 
 ## How it works

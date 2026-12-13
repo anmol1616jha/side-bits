@@ -1,6 +1,6 @@
 /**
  * Validates the project registry and each sidequest package's shape.
- * Run with `pnpm validate:projects` (Node strips the types; no build step).
+ * Run with `yarn validate:projects` (Node strips the types; no build step).
  *
  * Import-level boundaries (no cross-sidequest or app imports) are enforced by
  * ESLint; this script checks what ESLint cannot see: folder structure, package

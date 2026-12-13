@@ -2,23 +2,28 @@
   "name": "side-bits",
   "private": true,
   "type": "module",
-  "packageManager": "pnpm@12.15.0",
+  "workspaces": [
+    "apps/*",
+    "packages/*",
+    "packages/sidequests/*"
+  ],
   "engines": {
     "node": ">=22.18.0"
   },
   "scripts": {
-    "dev": "pnpm --filter @side-bits/web dev",
-    "build": "pnpm --filter @side-bits/web build",
-    "start": "pnpm --filter @side-bits/web start",
+    "local": "yarn dev",
+    "dev": "yarn workspace @side-bits/web dev",
+    "build": "yarn workspace @side-bits/web build",
+    "start": "yarn workspace @side-bits/web start",
     "lint": "eslint .",
-    "typecheck": "tsc --noEmit -p tsconfig.json && pnpm --recursive typecheck",
-    "test": "pnpm --recursive --if-present test",
+    "typecheck": "tsc --noEmit -p tsconfig.json && yarn workspaces run typecheck",
+    "test": "yarn workspaces run test",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "validate:projects": "node --disable-warning=ExperimentalWarning scripts/validate-project-registry.ts"
   },
   "devDependencies": {
-    "@side-bits/config": "workspace:*",
+    "@side-bits/config": "0.0.0",
     "@types/node": "22.20.5",
     "eslint": "9.39.5",
     "prettier": "3.9.10",

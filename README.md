@@ -20,7 +20,7 @@ Every project stands on its own. You can open one, understand it in a few second
 
 ## Running it locally
 
-You need **Node.js 22.18 or newer**. pnpm comes through Corepack, which ships with Node, so there's nothing extra to install.
+You need **Node.js 22.18 or newer** and **Yarn 1** (classic). If you don't have Yarn, install it with `npm install -g yarn`.
 
 ```sh
 # 1. Get the code
@@ -31,14 +31,11 @@ cd side-bits
 nvm install
 nvm use
 
-# 3. Enable pnpm (the exact version is pinned in package.json)
-corepack enable
+# 3. Install dependencies
+yarn install
 
-# 4. Install dependencies
-pnpm install
-
-# 5. Start the site
-pnpm dev
+# 4. Start the site
+yarn dev
 ```
 
 Then open [http://localhost:3000](http://localhost:3000).
@@ -46,35 +43,35 @@ Then open [http://localhost:3000](http://localhost:3000).
 ### Production build
 
 ```sh
-pnpm build
-pnpm start
+yarn build
+yarn start
 ```
 
 To build for a real domain, set `SITE_URL` first. It's used for canonical links, the sitemap and social previews. You can set it in your host's environment, or locally in `apps/web/.env.local` (copy `apps/web/.env.example`; Next.js reads env files from the app folder, not the repository root):
 
 ```sh
-SITE_URL=https://example.com pnpm build
+SITE_URL=https://example.com yarn build
 ```
 
 ### Useful commands
 
 | Command                  | What it does                                 |
 | ------------------------ | -------------------------------------------- |
-| `pnpm dev`               | Run the site locally with hot reload         |
-| `pnpm build`             | Create a production build                    |
-| `pnpm start`             | Serve the production build                   |
-| `pnpm test`              | Run all tests                                |
-| `pnpm lint`              | Check code style and project boundaries      |
-| `pnpm typecheck`         | Check types across the whole repository      |
-| `pnpm format`            | Format everything with Prettier              |
-| `pnpm validate:projects` | Check that every project is set up correctly |
+| `yarn dev`               | Run the site locally with hot reload         |
+| `yarn build`             | Create a production build                    |
+| `yarn start`             | Serve the production build                   |
+| `yarn test`              | Run all tests                                |
+| `yarn lint`              | Check code style and project boundaries      |
+| `yarn typecheck`         | Check types across the whole repository      |
+| `yarn format`            | Format everything with Prettier              |
+| `yarn validate:projects` | Check that every project is set up correctly |
 
 ### Troubleshooting
 
-- **`pnpm: command not found`:** run `corepack enable`, then open a new terminal.
+- **`yarn: command not found`:** run `npm install -g yarn`, then open a new terminal.
 - **Errors mentioning the Node version:** check `node -v`. It must be 22.18 or newer.
-- **Port 3000 already in use:** run `pnpm dev -p 3001` and open port 3001 instead.
+- **Port 3000 already in use:** run `yarn dev -p 3001` and open port 3001 instead.
 
 ## Under the hood
 
-Next.js, TypeScript and Tailwind CSS, organised as a pnpm monorepo. The website lives in `apps/web`, shared building blocks in `packages/`, and each project is its own package in `packages/sidequests/`. Each project folder has a README explaining how it works.
+Next.js, TypeScript and Tailwind CSS, organised as a monorepo with Yarn workspaces. The website lives in `apps/web`, shared building blocks in `packages/`, and each project is its own package in `packages/sidequests/`. Each project folder has a README explaining how it works.

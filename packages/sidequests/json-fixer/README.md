@@ -14,11 +14,11 @@ Package: `@side-bits/sidequest-json-fixer` · Route: `/projects/json-fixer`
 
 ## Local development
 
-Run the whole site with `pnpm dev` from the repository root and open `/projects/json-fixer`.
+Run the whole site with `yarn dev` from the repository root and open `/projects/json-fixer`.
 
 ```sh
-pnpm --filter @side-bits/sidequest-json-fixer test
-pnpm --filter @side-bits/sidequest-json-fixer typecheck
+yarn workspace @side-bits/sidequest-json-fixer test
+yarn workspace @side-bits/sidequest-json-fixer typecheck
 ```
 
 ## How it works

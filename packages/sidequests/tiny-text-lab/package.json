@@ -1,5 +1,6 @@
 {
   "name": "@side-bits/sidequest-tiny-text-lab",
+  "version": "0.0.0",
   "private": true,
   "type": "module",
   "sideEffects": false,
@@ -13,8 +14,8 @@
     "test": "vitest run"
   },
   "dependencies": {
-    "@side-bits/project-contract": "workspace:*",
-    "@side-bits/ui": "workspace:*",
+    "@side-bits/project-contract": "0.0.0",
+    "@side-bits/ui": "0.0.0",
     "lucide-react": "1.61.0"
   },
   "peerDependencies": {
@@ -22,7 +23,7 @@
     "react-dom": "^19.0.0"
   },
   "devDependencies": {
-    "@side-bits/config": "workspace:*",
+    "@side-bits/config": "0.0.0",
     "@testing-library/dom": "10.4.2",
     "@testing-library/react": "16.3.3",
     "@types/react": "19.3.0",
@@ -31,6 +32,7 @@
     "react": "19.3.1",
     "react-dom": "19.3.1",
     "typescript": "6.0.3",
+    "vite": "8.3.5",
     "vitest": "5.0.5"
   }
 }

@@ -6,7 +6,7 @@ import tseslint from "typescript-eslint";
 
 /**
  * Package boundaries from the implementation spec (section 4.7). Enforced here
- * so a violation fails `pnpm lint` rather than relying on review.
+ * so a violation fails `yarn lint` rather than relying on review.
  */
 const noDeepPackageImports = {
   group: ["@side-bits/*/src/*", "@side-bits/*/src"],
