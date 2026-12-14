@@ -5,7 +5,7 @@ import type { ProjectMetadata } from "@side-bits/project-contract";
 import { projectGridClassName } from "@/components/project-grid-class";
 import { ProjectPreview } from "@/components/project-preview";
 import { StatusBadge } from "@/components/status-badge";
-import { getEntry, projectPath } from "@/lib/registry";
+import { getEntry, projectHref } from "@/lib/registry";
 
 export function renderProjectCard(project: ProjectMetadata, headingLevel: 2 | 3 = 3): ReactNode {
   const entry = getEntry(project.slug);
@@ -16,7 +16,7 @@ export function renderProjectCard(project: ProjectMetadata, headingLevel: 2 | 3 
     <ProjectCard
       title={project.title}
       description={project.description}
-      href={projectPath(project.slug)}
+      href={projectHref(project)}
       tags={project.tags}
       badge={badge}
       headingLevel={headingLevel}

@@ -44,6 +44,7 @@ const projects: ProjectMetadata[] = [];
 const webManifest = readJson<PackageManifest>(join(webDir, "package.json"));
 const registrySource = readCode(join(webDir, "src/lib/registry.ts"));
 const appsSource = readCode(join(webDir, "src/lib/project-apps.ts"));
+const privateAppsSource = readCode(join(webDir, "src/lib/private-project-apps.ts"));
 
 const folders = readdirSync(sidequestsDir, { withFileTypes: true })
   .filter((entry) => entry.isDirectory())
@@ -102,8 +103,16 @@ for (const folder of folders) {
   if (!registrySource.includes(`"${expectedName}/project.config"`)) {
     errors.push(`${at}: not registered in apps/web/src/lib/registry.ts.`);
   }
-  if (!appsSource.includes(`import("${expectedName}")`)) {
-    errors.push(`${at}: no app loader in apps/web/src/lib/project-apps.ts.`);
+  // Private apps load from their own module so their code stays out of public pages.
+  const isPrivate = config.default.visibility === "private";
+  const [loaderFile, loaderSource, otherSource] = isPrivate
+    ? ["private-project-apps.ts", privateAppsSource, appsSource]
+    : ["project-apps.ts", appsSource, privateAppsSource];
+  if (!loaderSource.includes(`import("${expectedName}")`)) {
+    errors.push(`${at}: no app loader in apps/web/src/lib/${loaderFile}.`);
+  }
+  if (otherSource.includes(`import("${expectedName}")`)) {
+    errors.push(`${at}: its app loader belongs in apps/web/src/lib/${loaderFile} only.`);
   }
 }
 

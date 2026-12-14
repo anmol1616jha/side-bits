@@ -1,8 +1,10 @@
 import type { ComponentType } from "react";
-import { validateRegistry } from "@side-bits/project-contract";
+import { isPrivateProject, validateRegistry } from "@side-bits/project-contract";
 import type { ProjectMetadata } from "@side-bits/project-contract";
 import diceRoller from "@side-bits/sidequest-dice-roller/project.config";
 import { DiceRollerPreview } from "@side-bits/sidequest-dice-roller/preview";
+import hiddenNotes from "@side-bits/sidequest-hidden-notes/project.config";
+import { HiddenNotesPreview } from "@side-bits/sidequest-hidden-notes/preview";
 import jsonFixer from "@side-bits/sidequest-json-fixer/project.config";
 import { JsonFixerPreview } from "@side-bits/sidequest-json-fixer/preview";
 import randomTopicGenerator from "@side-bits/sidequest-random-topic-generator/project.config";
@@ -23,7 +25,8 @@ export interface RegistryEntry {
  * The single source of truth for which projects exist. Explicit static imports
  * keep the build deterministic and auditable (spec section 4.5). To add a
  * project, create its package, add it to apps/web/package.json, add one
- * entry here and one loader in project-apps.ts.
+ * entry here and one loader in project-apps.ts (or private-project-apps.ts
+ * for a project with `visibility: "private"`).
  *
  * Only metadata and card previews live here, because the site header imports
  * this module on every page. The interactive apps are in project-apps.ts.
@@ -48,6 +51,10 @@ const entries: RegistryEntry[] = [
   {
     metadata: wordGenerator,
     Preview: WordGeneratorPreview,
+  },
+  {
+    metadata: hiddenNotes,
+    Preview: HiddenNotesPreview,
   },
 ];
 
@@ -75,9 +82,35 @@ export function getEntry(slug: string): RegistryEntry | undefined {
   return bySlug.get(slug);
 }
 
-/** Projects shown in listings: everything except retired ones. */
+/** Entries served at /projects/<slug>. Private ones live at /private/<slug> instead. */
+export function getPublicEntries(): RegistryEntry[] {
+  return entries.filter((entry) => !isPrivateProject(entry.metadata));
+}
+
+/** The registry entry for a public project, or undefined for unknown and private slugs. */
+export function getPublicEntry(slug: string): RegistryEntry | undefined {
+  const entry = bySlug.get(slug);
+  return entry && !isPrivateProject(entry.metadata) ? entry : undefined;
+}
+
+/** The registry entry for a private project, or undefined for unknown and public slugs. */
+export function getPrivateEntry(slug: string): RegistryEntry | undefined {
+  const entry = bySlug.get(slug);
+  return entry && isPrivateProject(entry.metadata) ? entry : undefined;
+}
+
+/** Projects shown in listings, search and the sitemap: public ones that are not retired. */
 export function getVisibleProjects(): ProjectMetadata[] {
-  return entries.map((entry) => entry.metadata).filter((project) => project.status !== "retired");
+  return getPublicEntries()
+    .map((entry) => entry.metadata)
+    .filter((project) => project.status !== "retired");
+}
+
+/** Private projects for the password-protected /private listing: not retired. */
+export function getPrivateProjects(): ProjectMetadata[] {
+  return entries
+    .map((entry) => entry.metadata)
+    .filter((project) => isPrivateProject(project) && project.status !== "retired");
 }
 
 export function getFeaturedProjects(): ProjectMetadata[] {
@@ -93,4 +126,16 @@ export function getLatestProjects(limit: number): ProjectMetadata[] {
 
 export function projectPath(slug: string): string {
   return `/projects/${slug}`;
+}
+
+export function privateProjectPath(slug: string): string {
+  return `/private/${slug}`;
+}
+
+/** The password-protected listing of every private project. */
+export const PRIVATE_INDEX_PATH = "/private";
+
+/** Where a project's page lives, public or private. */
+export function projectHref(project: ProjectMetadata): string {
+  return isPrivateProject(project) ? privateProjectPath(project.slug) : projectPath(project.slug);
 }

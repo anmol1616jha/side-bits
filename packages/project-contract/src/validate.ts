@@ -1,5 +1,5 @@
 import type { CollectionDefinition } from "./collection.ts";
-import { PROJECT_LAYOUTS, PROJECT_STATUSES } from "./project.ts";
+import { PROJECT_LAYOUTS, PROJECT_STATUSES, PROJECT_VISIBILITIES } from "./project.ts";
 import type { ProjectMetadata } from "./project.ts";
 
 export const SLUG_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
@@ -12,6 +12,10 @@ function isIsoDate(value: string): boolean {
   if (!ISO_DATE_PATTERN.test(value)) return false;
   const date = new Date(`${value}T00:00:00Z`);
   return !Number.isNaN(date.getTime()) && date.toISOString().startsWith(value);
+}
+
+export function isPrivateProject(project: ProjectMetadata): boolean {
+  return project.visibility === "private";
 }
 
 function isBlank(value: unknown): boolean {
@@ -47,6 +51,13 @@ function validateProject(project: ProjectMetadata, collectionSlugs: Set<string>)
   }
   if (!PROJECT_STATUSES.includes(project.status)) {
     errors.push(`${at}: unknown status "${project.status}".`);
+  }
+
+  if (project.visibility !== undefined && !PROJECT_VISIBILITIES.includes(project.visibility)) {
+    errors.push(`${at}: unknown visibility "${project.visibility}".`);
+  }
+  if (isPrivateProject(project) && project.featured) {
+    errors.push(`${at}: private projects cannot be featured.`);
   }
 
   if (project.layout !== undefined && !PROJECT_LAYOUTS.includes(project.layout)) {
@@ -115,9 +126,11 @@ export function validateRegistry(
     if (isBlank(collection.description)) errors.push(`${at}: "description" is required.`);
     const hasVisibleProject = projects.some(
       (project) =>
-        project.status !== "retired" && project.collectionSlugs.includes(collection.slug),
+        project.status !== "retired" &&
+        !isPrivateProject(project) &&
+        project.collectionSlugs.includes(collection.slug),
     );
-    if (!hasVisibleProject) errors.push(`${at}: has no live or experimental projects.`);
+    if (!hasVisibleProject) errors.push(`${at}: has no public live or experimental projects.`);
   }
 
   for (const project of projects) errors.push(...validateProject(project, collectionSlugs));

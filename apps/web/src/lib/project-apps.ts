@@ -9,6 +9,10 @@ import type { ComponentType } from "react";
  * That keeps each app's script in the page HTML, so it starts downloading
  * immediately and the app hydrates before anyone can type into it. If a single
  * project grows heavy, lazy-load its heavy part inside that project instead.
+ *
+ * Private projects are not here: their loaders are in private-project-apps.ts,
+ * which only the password-protected /private route imports, so their code is
+ * never part of a public page's chunks.
  */
 export const projectAppLoaders: Record<string, () => Promise<ComponentType>> = {
   "dice-roller": () => import("@side-bits/sidequest-dice-roller").then((m) => m.DiceRollerApp),

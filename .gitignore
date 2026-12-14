@@ -8,3 +8,6 @@ next-env.d.ts
 .env*.local
 .DS_Store
 *.log
+
+# Private project access notes: holds the password, never commit
+PRIVATE-PROJECTS.md
