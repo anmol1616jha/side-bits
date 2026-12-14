@@ -13,6 +13,7 @@
   "dependencies": {
     "@side-bits/project-contract": "0.0.0",
     "@side-bits/sidequest-dice-roller": "0.0.0",
+    "@side-bits/sidequest-hidden-notes": "0.0.0",
     "@side-bits/sidequest-json-fixer": "0.0.0",
     "@side-bits/sidequest-random-topic-generator": "0.0.0",
     "@side-bits/sidequest-tiny-text-lab": "0.0.0",

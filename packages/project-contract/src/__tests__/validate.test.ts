@@ -47,7 +47,7 @@ describe("validateRegistry", () => {
 
   it("catches collections with nothing visible in them", () => {
     const errors = validateRegistry([project({ status: "retired" })], collections);
-    expect(errors).toContain('Collection "useful": has no live or experimental projects.');
+    expect(errors).toContain('Collection "useful": has no public live or experimental projects.');
   });
 
   it("rejects invalid statuses, slugs and dates", () => {
@@ -148,6 +148,28 @@ describe("validateRegistry", () => {
         'Project "sample": needs between 1 and 6 tags.',
         'Project "sample": tag "Upper" must be lowercase kebab-case.',
         'Project "sample": duplicate tag "a".',
+      ]),
+    );
+  });
+
+  it("does not let a private project keep a collection visible", () => {
+    const errors = validateRegistry([project({ visibility: "private" })], collections);
+    expect(errors).toContain('Collection "useful": has no public live or experimental projects.');
+  });
+
+  it("checks visibility", () => {
+    const errors = validateRegistry(
+      [
+        project({ slug: "featured-private", visibility: "private", featured: true }),
+        project({ slug: "odd", visibility: "secret" as never }),
+        project({ slug: "listed" }),
+      ],
+      collections,
+    );
+    expect(errors).toEqual(
+      expect.arrayContaining([
+        'Project "featured-private": private projects cannot be featured.',
+        'Project "odd": unknown visibility "secret".',
       ]),
     );
   });

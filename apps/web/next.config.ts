@@ -48,11 +48,19 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+// Private projects and their unlock page must never be indexed, even if a link to them leaks.
+// A robots.txt Disallow would advertise these paths and stop crawlers from seeing this header.
+const noIndexHeaders = [{ key: "X-Robots-Tag", value: "noindex, nofollow" }];
+
 const nextConfig: NextConfig = {
   transpilePackages: workspacePackages,
   poweredByHeader: false,
   async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
+    return [
+      { source: "/:path*", headers: securityHeaders },
+      { source: "/private/:path*", headers: noIndexHeaders },
+      { source: "/unlock", headers: noIndexHeaders },
+    ];
   },
 };
 

@@ -1,0 +1,1 @@
+export { HiddenNotesApp } from "./HiddenNotesApp";
