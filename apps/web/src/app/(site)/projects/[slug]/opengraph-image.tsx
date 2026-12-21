@@ -2,6 +2,9 @@ import { siteConfig } from "@/config/site";
 import { getAllEntries, getEntry } from "@/lib/registry";
 import { renderSocialImage, socialImageContentType, socialImageSize } from "@/lib/social-image";
 
+// Generated once at build time: the site is a static export.
+export const dynamic = "force-static";
+
 export const size = socialImageSize;
 export const contentType = socialImageContentType;
 export const alt = `Preview card for a ${siteConfig.name} project`;

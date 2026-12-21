@@ -14,7 +14,6 @@
     "local": "yarn dev",
     "dev": "yarn workspace @side-bits/web dev",
     "build": "yarn workspace @side-bits/web build",
-    "start": "yarn workspace @side-bits/web start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit -p tsconfig.json && yarn workspaces run typecheck",
     "test": "yarn workspaces run test",

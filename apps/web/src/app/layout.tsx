@@ -1,9 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { Geist, Geist_Mono, Oxanium } from "next/font/google";
-import { SkipLink, themeInitScript } from "@side-bits/ui";
-import { SiteFooter } from "@/components/site-footer";
-import { SiteHeader } from "@/components/site-header";
+import { themeInitScript } from "@side-bits/ui";
 import { siteConfig } from "@/config/site";
 import { siteOpenGraph } from "@/lib/metadata";
 import "./globals.css";
@@ -15,8 +13,6 @@ const headingFont = Oxanium({
   display: "swap",
 });
 const codeFont = Geist_Mono({ subsets: ["latin"], variable: "--font-code", display: "swap" });
-
-const MAIN_CONTENT_ID = "main-content";
 
 export const metadata: Metadata = {
   metadataBase: siteConfig.url,
@@ -42,14 +38,8 @@ export default function RootLayout({ children }: { children: ReactNode }) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="flex flex-col">
-        <SkipLink targetId={MAIN_CONTENT_ID} />
-        <SiteHeader />
-        <main id={MAIN_CONTENT_ID} tabIndex={-1} className="flex-1 outline-none">
-          {children}
-        </main>
-        <SiteFooter />
-      </body>
+      {/* The site chrome lives in (site)/layout.tsx so other route groups can bring their own. */}
+      <body className="flex flex-col">{children}</body>
     </html>
   );
 }

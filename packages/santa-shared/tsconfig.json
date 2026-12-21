@@ -1,0 +1,8 @@
+{
+  "extends": "@side-bits/config/typescript/base.json",
+  "compilerOptions": {
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true
+  },
+  "include": ["src"]
+}
