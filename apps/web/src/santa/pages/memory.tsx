@@ -69,9 +69,7 @@ function MemoryWall() {
   const current = selected ? gifts[selected] : undefined;
   return (
     <div className="pt-2">
-      <h1 className="santa-display text-4xl font-semibold text-(--santa-cream)">
-        Christmas memories
-      </h1>
+      <h1 className="santa-display text-4xl font-semibold text-(--santa-cream)">Memory Lane</h1>
       <p className="mt-1 text-(--santa-ice)/85">
         The Christmas village is closed for the year. Browse everyone&apos;s gifts and the notes
         that came with them.

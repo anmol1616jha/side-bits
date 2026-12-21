@@ -200,7 +200,7 @@ function SignedIn({ name, avatarId }: { name: string; avatarId: number | null })
       </h2>
       <p className="santa-muted mt-1 text-sm">The Christmas village missed you.</p>
       <Link href="/santa/home" className="santa-btn santa-btn-primary mt-6 w-full">
-        Enter Christmas HQ
+        Enter the Village Square
       </Link>
       <button
         type="button"

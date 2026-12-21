@@ -56,7 +56,7 @@ function MyGifts() {
   return (
     <div className="mx-auto max-w-5xl pt-2 pb-8">
       <Confetti burst={burst} />
-      <h1 className="santa-display text-4xl font-semibold text-(--santa-cream)">Your gifts 🎄</h1>
+      <h1 className="santa-display text-4xl font-semibold text-(--santa-cream)">Under My Tree</h1>
       <p className="mt-1 mb-6 text-(--santa-ice)/85">Every gift you received, and who sent it.</p>
       {error && (
         <p role="alert" className="santa-card p-5 font-semibold">

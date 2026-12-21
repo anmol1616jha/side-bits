@@ -1,3 +1,5 @@
+import { Sleigh } from "./ambient";
+
 /** Hand-drawn Christmas decorations. All decorative: hidden from screen readers. */
 
 interface Sized {
@@ -156,9 +158,7 @@ export function MoonAndSleigh({ className = "" }: { className?: string }) {
       <div className="santa-moon" />
       <div className="santa-sleigh">
         <span className="santa-sleigh-trail" />
-        <span>🦌</span>
-        <span>🦌</span>
-        <span className="text-[1.6em]">🛷</span>
+        <Sleigh className="h-10 w-auto text-[#fff3dc]" />
       </div>
     </div>
   );

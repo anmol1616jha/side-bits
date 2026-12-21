@@ -55,7 +55,7 @@ function AdminDesk() {
           setOverview(o);
           setRows(r);
         },
-        (err: unknown) => setError(message(err, "Couldn't load the HR desk.")),
+        (err: unknown) => setError(message(err, "Couldn't load North Pole Control.")),
       ),
     [],
   );
@@ -68,7 +68,9 @@ function AdminDesk() {
     <div className="pt-4">
       <div className="flex items-end justify-between">
         <div>
-          <h1 className="santa-display text-4xl font-semibold text-(--santa-cream)">HR desk</h1>
+          <h1 className="santa-display text-4xl font-semibold text-(--santa-cream)">
+            North Pole Control
+          </h1>
           <p className="mt-1 text-(--santa-ice)/85">
             Run the Christmas village: people, passwords and the timeline.
           </p>
@@ -86,7 +88,7 @@ function AdminDesk() {
         )}
       </div>
 
-      <div role="tablist" aria-label="HR desk sections" className="mt-6 flex gap-2">
+      <div role="tablist" aria-label="North Pole Control sections" className="mt-6 flex gap-2">
         {TABS.map((t) => (
           <button
             key={t}

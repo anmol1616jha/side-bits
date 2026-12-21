@@ -84,7 +84,7 @@ function Dashboard() {
               <p className="santa-muted mt-1">
                 {me.participates
                   ? "Welcome to the Christmas Village. Here's everything happening this week."
-                  : "You're running the Christmas village this year. The HR desk has everything you need."}
+                  : "You're running the Christmas village this year. North Pole Control has everything you need."}
               </p>
             </div>
             {milestone && (
@@ -266,12 +266,14 @@ function ProfileChecklist({ me }: { me: Me }) {
 function HrCard() {
   return (
     <section className="santa-card santa-rise p-6" style={{ animationDelay: "60ms" }}>
-      <h2 className="santa-display text-xl font-semibold text-(--santa-berry)">HR desk</h2>
+      <h2 className="santa-display text-xl font-semibold text-(--santa-berry)">
+        North Pole Control
+      </h2>
       <p className="santa-muted mt-2 text-sm">
         Add people, hand out passwords, check profiles and adjust the timeline.
       </p>
       <Link href="/santa/admin" className="santa-btn santa-btn-primary santa-btn-small mt-4">
-        Open the HR desk
+        Open North Pole Control
       </Link>
     </section>
   );
@@ -319,7 +321,7 @@ function AssignmentCard({ event, participates }: { event: EventInfo; participate
             </p>
           )}
           <Link href="/santa/gifts" className="santa-btn santa-btn-primary santa-btn-small mt-3">
-            {studio?.mainGift ? "Open Gift Studio" : "Wrap their gift"}
+            {studio?.mainGift ? "Open Santa's Workshop" : "Wrap their gift"}
           </Link>
         </>
       ) : (
@@ -371,7 +373,7 @@ const MILESTONES: Record<
   additionalGiftsOpenAt: { icon: "💌", title: "Extra cheer", color: "#3b6fd1" },
   liveRevealAt: { icon: "🎭", title: "Live reveal", color: "#c21f30" },
   publicRevealAt: { icon: "🎄", title: "Gifts under the tree", color: "#1f6b45" },
-  readOnlyAt: { icon: "📸", title: "Memories", color: "#c9952f" },
+  readOnlyAt: { icon: "📸", title: "Memory Lane", color: "#c9952f" },
 };
 
 function shortWhen(iso: string, timeZone: string): [string, string] {

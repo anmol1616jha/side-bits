@@ -75,14 +75,14 @@ yarn workspace @side-bits/santa-api create-admin hr@company.com "HR Team"
 # add --participates if this person is also in the gift exchange
 ```
 
-It prints a password once. Log in at `/santa/login`, open **HR desk → Add people**, paste the team list and
+It prints a password once. Log in at `/santa/login`, open **North Pole Control** (the HR desk) **→ Add people**, paste the team list and
 hand out the passwords it shows. Running the command again for the same email resets that admin's password.
 
 ### Drawing names (Monday evening or Tuesday morning)
 
 1. Make sure everyone is added and **In exchange** is ticked only for people taking part (HR staff who are
    only running the event: untick).
-2. **HR desk → Draw & gifts → Draw names.** It draws one random loop (nobody gets themselves, no
+2. **North Pole Control → Draw & gifts → Draw names.** It draws one random loop (nobody gets themselves, no
    two-person swaps), checks it and saves it once. Envelopes open at **Secret Santa assignments revealed**
    in Event settings.
 3. Added someone too late? **Undo draw** works only until the first envelope is opened or gift is sent.
@@ -93,11 +93,11 @@ names or times; **Link broken** sends a private note to that gift's sender only.
 
 ### Thursday: the live reveal
 
-1. **Rehearse first** (any day before): HR desk → Event settings → pin the phase to "The live reveal is
-   on", run one or two people on **Reveal stage**, then **undo the pin**. Rehearsal reveals are real, so
+1. **Rehearse first** (any day before): North Pole Control → Event settings → pin the phase to "The live reveal is
+   on", run one or two people in the **Christmas Theatre**, then **undo the pin**. Rehearsal reveals are real, so
    clear them afterwards: `yarn workspace @side-bits/santa-api reset-reveal --yes` (with the Atlas
    `MONGODB_URI` in `.env`). It wraps every gift again and clears the stage; nothing else changes.
-2. At 11:15 the stage opens. Share the **Reveal stage** tab on the call and press **Full screen** (it covers
+2. At 11:15 the stage opens. Share the **Christmas Theatre** stage on the call and press **Full screen** (it covers
    the lineup and the stage).
 3. **The lineup:** press **Lucky draw** to pick someone not yet revealed, or click a person. Then **Take them
    to the stage**. Revealed people are greyed out; click one to look at their gifts again.
@@ -107,10 +107,10 @@ names or times; **Link broken** sends a private note to that gift's sender only.
    first). **Reveal later** puts the person back in the pool and keeps anything already opened.
 5. Every step is saved on the server. A refresh, a crash or a second HR window picks up exactly where it
    stopped. A second window refreshes every few seconds and can't swap the person on stage by accident.
-6. At 12:30 everyone sees their own gifts under **My gifts**. At 14:00 the site becomes a read-only
-   **Memories** wall.
+6. At 12:30 everyone sees their own gifts in **Under My Tree**. At 14:00 the site becomes a read-only
+   **Memory Lane** wall.
 
-**After the event:** HR desk → Draw & gifts → Event archive → **Download JSON** (JSON of who gifted whom and every
+**After the event:** North Pole Control → Draw & gifts → Event archive → **Download JSON** (JSON of who gifted whom and every
 message; available from the public reveal onwards). Then follow the removal steps in
 `packages/sidequests/secret-santa/README.md`.
 

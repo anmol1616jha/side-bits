@@ -1,11 +1,23 @@
 "use client";
 
 import { useEffect, type CSSProperties, type ReactNode } from "react";
+import {
+  Armchair,
+  Compass,
+  DoorOpen,
+  Drama,
+  Gift,
+  House,
+  Images,
+  TreePine,
+  Users,
+  type LucideIcon,
+} from "lucide-react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { STATE_LABELS, isAtLeast, type EventState, type Me } from "@side-bits/santa-shared";
 import { Avatar } from "./avatar";
-import { StringLights } from "./ambient";
+import { SkySleigh, StringLights } from "./ambient";
 import { useFullscreen } from "../lib/use-fullscreen";
 import { useSession } from "../lib/session";
 import { COMPANY } from "../lib/brand";
@@ -13,20 +25,52 @@ import { COMPANY } from "../lib/brand";
 interface NavItem {
   href: string;
   label: string;
+  /** The plain meaning, shown in small print under the fun name. */
+  hint: string;
+  icon: LucideIcon;
 }
 
-/** The menu follows the event: gifts while they're being sent, then "My gifts" and the memory wall. */
+/** The menu follows the event: the workshop while gifts are being sent, then "Under My Tree" and Memory Lane. */
 function navFor(me: Me, state: EventState | undefined): NavItem[] {
   const after = (target: EventState) => (state ? isAtLeast(state, target) : false);
   const items: (NavItem | false)[] = [
-    { href: "/santa/home", label: "Christmas HQ" },
-    { href: "/santa/people", label: "Colleagues" },
-    me.participates && !after("PUBLIC_REVEAL") && { href: "/santa/gifts", label: "Gift Studio" },
-    me.participates && after("PUBLIC_REVEAL") && { href: "/santa/my-gifts", label: "My gifts" },
-    after("MEMORY_READ_ONLY") && { href: "/santa/memory", label: "Memories" },
-    { href: "/santa/profile", label: "My profile" },
-    me.role === "admin" && { href: "/santa/reveal", label: "Reveal stage" },
-    me.role === "admin" && { href: "/santa/admin", label: "HR desk" },
+    { href: "/santa/home", label: "Village Square", hint: "Home", icon: House },
+    { href: "/santa/people", label: "Village Folks", hint: "Colleagues", icon: Users },
+    me.participates &&
+      !after("PUBLIC_REVEAL") && {
+        href: "/santa/gifts",
+        label: "Santa's Workshop",
+        hint: "Send gifts",
+        icon: Gift,
+      },
+    me.participates &&
+      after("PUBLIC_REVEAL") && {
+        href: "/santa/my-gifts",
+        label: "Under My Tree",
+        hint: "Your gifts",
+        icon: TreePine,
+      },
+    after("MEMORY_READ_ONLY") && {
+      href: "/santa/memory",
+      label: "Memory Lane",
+      hint: "Memories",
+      icon: Images,
+    },
+    { href: "/santa/profile", label: "My Little Corner", hint: "Your profile", icon: Armchair },
+    // The reveal is over once Memory Lane opens; the page still works by link.
+    me.role === "admin" &&
+      !after("MEMORY_READ_ONLY") && {
+        href: "/santa/reveal",
+        label: "Christmas Theatre",
+        hint: "Live reveal",
+        icon: Drama,
+      },
+    me.role === "admin" && {
+      href: "/santa/admin",
+      label: "North Pole Control",
+      hint: "HR desk",
+      icon: Compass,
+    },
   ];
   return items.filter((item): item is NavItem => Boolean(item));
 }
@@ -71,7 +115,7 @@ export function AppShell({
         <div className="text-center">
           <p>This corner of the village is for HR elves only.</p>
           <Link href="/santa/home" className="mt-4 inline-block underline">
-            Back to Christmas HQ
+            Back to the Village Square
           </Link>
         </div>
       </FullPageMessage>
@@ -81,6 +125,9 @@ export function AppShell({
   const nav = navFor(me, event?.state);
   const bare = stage && fullscreen;
   const width = stage ? "max-w-none px-6" : "max-w-7xl px-8";
+  // With six or more tabs the leave button drops to an icon (with a tooltip) so one row fits.
+  const compact = nav.length >= 6;
+  const who = me.displayName || me.email;
 
   return (
     <div
@@ -88,59 +135,77 @@ export function AppShell({
       style={{ "--santa-chrome": bare ? "2.5rem" : "7.5rem" } as CSSProperties}
     >
       <StringLights className="h-6" count={36} />
+      {!bare && <SkySleigh />}
       <header
         className={`mx-auto flex w-full items-center gap-6 pb-3 ${width} ${bare ? "hidden" : ""}`}
       >
-        <Link
-          href="/santa/home"
-          className="santa-display flex flex-col text-2xl leading-none font-semibold text-(--santa-gold)"
-        >
-          <span className="font-(family-name:--font-santa-body) text-[10px] font-extrabold tracking-[0.35em] text-(--santa-ice)/80 uppercase">
-            {COMPANY}
-          </span>
-          Secret Santa
-        </Link>
-        {event && (
-          <span className="rounded-full border border-(--santa-gold)/40 px-3 py-1 text-xs font-semibold uppercase tracking-wide text-(--santa-gold)">
-            {STATE_LABELS[event.state]}
-          </span>
-        )}
+        <div className="flex shrink-0 flex-col items-start gap-1">
+          <Link
+            href="/santa/home"
+            className="santa-display flex flex-col text-2xl leading-none font-semibold text-(--santa-gold)"
+          >
+            <span className="font-(family-name:--font-santa-body) text-[10px] font-extrabold tracking-[0.35em] text-(--santa-ice)/80 uppercase">
+              {COMPANY}
+            </span>
+            Secret Santa
+          </Link>
+          {event && (
+            <span className="rounded-full border border-(--santa-gold)/40 px-2 py-px text-[10px] font-semibold tracking-wide whitespace-nowrap text-(--santa-gold) uppercase">
+              {STATE_LABELS[event.state]}
+            </span>
+          )}
+        </div>
         <nav aria-label="Secret Santa" className="ml-auto flex items-center gap-1">
           {nav.map((item) => {
             const active = pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const Icon = item.icon;
             return (
               <Link
                 key={item.href}
                 href={item.href}
                 aria-current={active ? "page" : undefined}
-                className={`rounded-full px-3.5 py-2 text-sm font-semibold whitespace-nowrap transition-colors ${
+                className={`flex items-center gap-2 rounded-2xl py-1.5 whitespace-nowrap transition-colors ${compact ? "px-2.5" : "px-3"} ${
                   active
                     ? "bg-(--santa-cream) text-(--santa-night)"
                     : "text-(--santa-ice) hover:bg-[#fff]/10"
                 }`}
               >
-                {item.label}
+                <Icon aria-hidden size={18} strokeWidth={2.25} className="shrink-0" />
+                <span className="flex flex-col leading-tight">
+                  <span className="text-sm font-semibold">{item.label}</span>
+                  <span
+                    className={`text-[11px] font-medium ${active ? "text-(--santa-night)/65" : "text-(--santa-ice)/65"}`}
+                  >
+                    {item.hint}
+                  </span>
+                </span>
               </Link>
             );
           })}
         </nav>
-        <div className="flex items-center gap-3 border-l border-[#fff]/15 pl-5">
+        <div className="flex shrink-0 items-center gap-2 border-l border-[#fff]/15 pl-4">
           <Link
             href="/santa/account"
-            className="flex items-center gap-2 rounded-full pr-2 hover:bg-[#fff]/10"
-            title="Account"
+            aria-label={`Your account: ${who}`}
+            title={`Your account · ${who}`}
+            className="rounded-full ring-(--santa-gold) hover:ring-2"
           >
             <Avatar id={me.avatarId} size={36} />
-            <span className="max-w-32 truncate text-sm font-semibold">
-              {me.displayName || me.email}
-            </span>
           </Link>
           <button
             type="button"
             onClick={() => void logout()}
-            className="text-sm text-(--santa-ice) underline-offset-4 hover:underline"
+            aria-label="Leave the Village (log out)"
+            title={compact ? "Leave the Village (log out)" : undefined}
+            className="flex items-center gap-2 rounded-2xl px-3 py-1.5 whitespace-nowrap text-(--santa-ice) transition-colors hover:bg-[#fff]/10"
           >
-            Log out
+            <DoorOpen aria-hidden size={18} strokeWidth={2.25} className="shrink-0" />
+            {!compact && (
+              <span className="flex flex-col text-left leading-tight">
+                <span className="text-sm font-semibold">Leave the Village</span>
+                <span className="text-[11px] font-medium text-(--santa-ice)/65">Log out</span>
+              </span>
+            )}
           </button>
         </div>
       </header>

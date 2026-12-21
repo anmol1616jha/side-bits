@@ -1,15 +1,21 @@
 /** Ambient Christmas details. Pure CSS animation; hidden when reduced motion is requested. */
 
-// Fixed positions so server and client markup match.
+import { Snowflake } from "lucide-react";
+
+// Fixed positions so server and client markup match. Most flakes are real snowflake shapes;
+// every third one is a soft dot, which reads as snow further away.
 const FLAKES = Array.from({ length: 42 }, (_, i) => {
   const seed = (i * 9301 + 49297) % 233280;
   const r = seed / 233280;
+  const dot = i % 3 === 2;
   return {
+    dot,
     left: `${(i * 37) % 100}%`,
-    size: 2 + (i % 4),
-    duration: 9 + r * 12,
+    size: dot ? 3 + (i % 3) : 11 + ((i * 7) % 4) * 3,
+    duration: 11 + r * 12,
     delay: -((i * 1.7) % 20),
-    drift: `${Math.round((r - 0.5) * 80)}px`,
+    drift: `${Math.round((r - 0.5) * 90)}px`,
+    spin: `${(i % 2 ? 1 : -1) * (120 + Math.round(r * 240))}deg`,
     opacity: 0.35 + (i % 5) * 0.12,
   };
 });
@@ -20,7 +26,7 @@ export function Snowfall() {
       {FLAKES.map((flake, i) => (
         <span
           key={i}
-          className="santa-flake"
+          className={flake.dot ? "santa-flake santa-flake-dot" : "santa-flake"}
           style={{
             left: flake.left,
             width: flake.size,
@@ -29,9 +35,75 @@ export function Snowfall() {
             animationDuration: `${flake.duration}s`,
             animationDelay: `${flake.delay}s`,
             ["--drift" as string]: flake.drift,
+            ["--spin" as string]: flake.spin,
           }}
-        />
+        >
+          {!flake.dot && <Snowflake size={flake.size} strokeWidth={2} />}
+        </span>
       ))}
+    </div>
+  );
+}
+
+/** Santa's sleigh and two reindeer, drawn facing left (the way they fly across the sky). */
+export function Sleigh({ className = "" }: { className?: string }) {
+  const reindeer = (x: number) => (
+    <g transform={`translate(${x} 0)`}>
+      <ellipse cx="22" cy="20" rx="11" ry="5" />
+      <path d="M14 18 L10 11 L5.5 9.5 L4 11.5 L8 13.5 L12 21 Z" />
+      <path
+        d="M8.5 10 L7.5 4.5 M7.9 7 L5.2 5.2 M9 10 L11 4.8 M10.2 7.2 L13 5.6"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+      <path
+        d="M15 23.5 L10.5 29.5 M18.5 24.5 L17 31 M28 23.5 L31.5 29.5 M31.5 21.5 L37 26"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+      />
+      <path d="M32.5 17.5 L35.5 15.5 L34.5 19 Z" />
+    </g>
+  );
+  return (
+    <svg viewBox="0 0 126 38" className={className} fill="currentColor" aria-hidden="true">
+      {reindeer(0)}
+      {reindeer(37)}
+      <circle cx="5" cy="11.5" r="1.4" fill="#ff5a5f" />
+      <path
+        d="M31 19 L39 19 M68 19 L86 22"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="0.9"
+        opacity="0.8"
+      />
+      <path
+        d="M80 35 Q75.5 35 76.5 31 M80 35 L119 35 Q124.5 35 123.5 29"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+      <path d="M86 31 L86 23 Q86 19 90 19 L97 23 L111 23 L113 17 Q115 13.5 119 15.5 L118 31 Z" />
+      <path d="M90 31 L90 35 M114 31 L114 35" stroke="currentColor" strokeWidth="1.4" />
+      <circle cx="111" cy="15" r="5.5" fill="#c9952f" />
+      <ellipse cx="102" cy="19.5" rx="4.2" ry="5" fill="#d8323f" />
+      <circle cx="102" cy="13" r="3" />
+      <path d="M98.5 11.5 L105.5 11.5 L107.5 5.5 Z" fill="#d8323f" />
+      <circle cx="107.6" cy="5.4" r="1.3" />
+    </svg>
+  );
+}
+
+/** A sleigh crossing the sky behind the page now and then, with a trail of sparkle. */
+export function SkySleigh() {
+  return (
+    <div className="santa-sky-sleigh" aria-hidden="true">
+      <Sleigh className="h-9 w-auto text-[#fff3dc]" />
+      <span className="santa-sleigh-trail" />
     </div>
   );
 }

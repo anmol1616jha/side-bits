@@ -43,7 +43,7 @@ function GiftStudio() {
   const reload = useCallback(
     () =>
       api<GiftStudioState>("/api/gifts/studio").then(setStudio, (err: unknown) =>
-        setError(message(err, "Couldn't open the Gift Studio.")),
+        setError(message(err, "Couldn't open Santa's Workshop.")),
       ),
     [],
   );
@@ -56,9 +56,9 @@ function GiftStudio() {
     return (
       <p className="santa-card mt-6 p-6">
         You&apos;re running the Christmas village this year, so there&apos;s no gift to wrap. Check
-        gift progress on the{" "}
+        gift progress in{" "}
         <Link href="/santa/admin" className="font-semibold underline">
-          HR desk
+          North Pole Control
         </Link>
         .
       </p>
@@ -73,7 +73,7 @@ function GiftStudio() {
   if (!studio)
     return (
       <p role="status" className="pt-6 text-(--santa-ice)">
-        Opening the Gift Studio…
+        Opening Santa&apos;s Workshop…
       </p>
     );
 
@@ -91,7 +91,7 @@ function GiftStudio() {
           <Bow size={70} className="-rotate-12 drop-shadow-lg" />
           <div>
             <h1 className="santa-display text-4xl font-semibold text-(--santa-cream)">
-              Gift Studio
+              Santa&apos;s Workshop
             </h1>
             <p className="mt-1 max-w-xl text-sm leading-snug text-(--santa-ice)/85">
               A gift that made me think of you… a present, a song, a laugh, an inside joke, or a
