@@ -31,7 +31,7 @@ services:
       - key: NODE_ENV
         value: production
       - key: NODE_VERSION
-        value: 22.22.0
+        value: 22.22.2
 
   # The website: a static export of apps/web (`next build` writes apps/web/out). Static sites are
   # free, never sleep, and are served from Render's CDN.
@@ -53,7 +53,7 @@ services:
       - key: NEXT_PUBLIC_SANTA_API_URL
         value: https://santa-api.anmol1616jha.com
       - key: NODE_VERSION
-        value: 22.22.0
+        value: 22.22.2
     # There is no Next.js server in a static export, so Render sends the security headers.
     # Generated from apps/web/security-headers.ts; a test fails if the two drift apart.
     headers:

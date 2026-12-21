@@ -20,7 +20,7 @@ Every project stands on its own. You can open one, understand it in a few second
 
 ## Running it locally
 
-You need **Node.js 22.18 or newer** and **Yarn 1** (classic). If you don't have Yarn, install it with `npm install -g yarn`.
+You need **Node.js 22.22.2 or newer** and **Yarn 1** (classic). If you don't have Yarn, install it with `npm install -g yarn`.
 
 ```sh
 # 1. Get the code
@@ -76,7 +76,7 @@ SITE_URL=https://example.com yarn build
 ### Troubleshooting
 
 - **`yarn: command not found`:** run `npm install -g yarn`, then open a new terminal.
-- **Errors mentioning the Node version:** check `node -v`. It must be 22.18 or newer.
+- **Errors mentioning the Node version:** check `node -v`. It must be 22.22.2 or newer (the test tools need it).
 - **Port 3000 already in use:** run `yarn dev -p 3001` and open port 3001 instead.
 
 ## Under the hood
