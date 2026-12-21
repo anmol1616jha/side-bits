@@ -15,6 +15,7 @@ export const projectAppLoaders: Record<string, () => Promise<ComponentType>> = {
   "json-fixer": () => import("@side-bits/sidequest-json-fixer").then((m) => m.JsonFixerApp),
   "random-topic-generator": () =>
     import("@side-bits/sidequest-random-topic-generator").then((m) => m.RandomTopicGeneratorApp),
+  "secret-santa": () => import("@side-bits/sidequest-secret-santa").then((m) => m.SecretSantaApp),
   "tiny-text-lab": () => import("@side-bits/sidequest-tiny-text-lab").then((m) => m.TinyTextLabApp),
   "word-generator": () =>
     import("@side-bits/sidequest-word-generator").then((m) => m.WordGeneratorApp),

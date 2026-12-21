@@ -1,0 +1,1 @@
+export { SecretSantaApp } from "./SecretSantaApp";

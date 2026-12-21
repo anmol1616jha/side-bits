@@ -1,0 +1,1167 @@
+/* Virtual Secret Santa: tokens, ambient effects and the desktop-only gate. Loaded only under /santa. */
+
+.santa {
+  --santa-evergreen: #153d32;
+  --santa-pine: #0d2b25;
+  --santa-red: #b8323c;
+  --santa-cranberry: #8f1d2c;
+  --santa-gold: #f4c96b;
+  --santa-gold-deep: #c9952f;
+  --santa-cream: #fff8ea;
+  --santa-ice: #fbebe4;
+  --santa-berry: #8a1628;
+  --santa-night: #2a0710;
+  --santa-white: #ffffff;
+  --santa-muted: #5f6862;
+  --santa-ink: #1d2a25;
+
+  position: relative;
+  isolation: isolate;
+  min-height: 100dvh;
+  color: var(--santa-cream);
+  font-family: var(--font-santa-body), ui-sans-serif, system-ui, sans-serif;
+  /* Warm Christmas night: cranberry velvet, a golden glow and a hint of pine at the edges. */
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgb(244 201 107 / 0.2), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 0% 100%, rgb(31 107 69 / 0.28), transparent 70%),
+    radial-gradient(ellipse 45% 40% at 100% 100%, rgb(31 107 69 / 0.22), transparent 70%),
+    radial-gradient(circle at 1px 1px, rgb(255 230 200 / 0.05) 1px, transparent 0) 0 0 / 22px 22px,
+    linear-gradient(180deg, #6a1120 0%, #4a0a17 45%, var(--santa-night) 100%);
+  background-attachment: fixed;
+  color-scheme: dark;
+}
+
+.santa :focus-visible {
+  outline: 3px solid var(--santa-gold);
+  outline-offset: 2px;
+}
+
+.santa ::selection {
+  background: var(--santa-gold);
+  color: var(--santa-pine);
+}
+
+.santa-display {
+  font-family: var(--font-santa-display), Georgia, serif;
+  font-optical-sizing: auto;
+  letter-spacing: -0.01em;
+}
+
+/* Cream "paper" card for readable content. */
+.santa-card {
+  background:
+    radial-gradient(circle at 1px 1px, rgb(143 29 44 / 0.05) 1px, transparent 0) 0 0 / 14px 14px,
+    var(--santa-cream);
+  color: var(--santa-ink);
+  border-radius: 1.25rem;
+  box-shadow:
+    0 1px 0 rgb(255 255 255 / 0.6) inset,
+    0 18px 40px -18px rgb(0 0 0 / 0.55);
+}
+
+.santa-card-dark {
+  background: rgb(255 248 234 / 0.06);
+  border: 1px solid rgb(244 201 107 / 0.22);
+  border-radius: 1.25rem;
+  backdrop-filter: blur(6px);
+}
+
+.santa-muted {
+  color: var(--santa-muted);
+}
+
+/* Buttons */
+.santa-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-weight: 700;
+  transition:
+    transform 150ms ease,
+    box-shadow 150ms ease,
+    background-color 150ms ease;
+  cursor: pointer;
+}
+.santa-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+.santa-btn:not(:disabled):hover {
+  transform: translateY(-1px);
+}
+.santa-btn-primary {
+  background: linear-gradient(180deg, #d8434f, var(--santa-red));
+  color: var(--santa-white);
+  box-shadow:
+    inset 0 0 0 1.5px rgb(255 255 255 / 0.18),
+    0 8px 20px -8px rgb(0 0 0 / 0.6);
+}
+.santa-btn-gold {
+  background: linear-gradient(180deg, #f8d88d, var(--santa-gold));
+  color: var(--santa-night);
+  box-shadow: 0 8px 20px -8px rgb(244 201 107 / 0.7);
+}
+.santa-btn-ghost {
+  background: transparent;
+  color: inherit;
+  border: 1.5px solid currentColor;
+}
+.santa-btn-quiet {
+  background: rgb(138 22 40 / 0.08);
+  color: var(--santa-berry);
+}
+.santa-btn-small {
+  min-height: 2.25rem;
+  padding: 0 0.9rem;
+  font-size: 0.875rem;
+}
+
+/* Form fields on cream cards */
+.santa-field {
+  width: 100%;
+  border-radius: 0.75rem;
+  border: 1.5px solid rgb(138 22 40 / 0.2);
+  background: var(--santa-white);
+  color: var(--santa-ink);
+  padding: 0.6rem 0.85rem;
+  transition: border-color 150ms ease;
+}
+.santa-field:focus {
+  border-color: var(--santa-berry);
+  outline: none;
+  box-shadow: 0 0 0 3px rgb(244 201 107 / 0.6);
+}
+.santa-label {
+  display: block;
+  font-weight: 700;
+  font-size: 0.875rem;
+  margin-bottom: 0.35rem;
+  color: var(--santa-berry);
+}
+
+/* Snow: sits behind content, never over controls. */
+.santa-snow {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.santa-flake {
+  position: absolute;
+  top: -10px;
+  border-radius: 50%;
+  background: white;
+  opacity: 0.7;
+  animation: santa-fall linear infinite;
+}
+@keyframes santa-fall {
+  from {
+    transform: translate3d(0, -10px, 0);
+  }
+  to {
+    transform: translate3d(var(--drift, 20px), 105vh, 0);
+  }
+}
+
+/* String lights */
+.santa-lights {
+  display: flex;
+  justify-content: space-between;
+  pointer-events: none;
+}
+.santa-bulb {
+  width: 10px;
+  height: 14px;
+  border-radius: 50% 50% 45% 45%;
+  animation: santa-twinkle 2.4s ease-in-out infinite;
+}
+@keyframes santa-twinkle {
+  0%,
+  100% {
+    opacity: 1;
+    filter: drop-shadow(0 0 6px currentColor);
+  }
+  50% {
+    opacity: 0.45;
+    filter: none;
+  }
+}
+
+@keyframes santa-rise {
+  from {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.santa-rise {
+  animation: santa-rise 500ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+@keyframes santa-sway {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+.santa-sway {
+  transform-origin: 50% 0;
+  animation: santa-sway 4s ease-in-out infinite;
+}
+
+@keyframes santa-glow {
+  0%,
+  100% {
+    opacity: 0.85;
+  }
+  50% {
+    opacity: 1;
+    filter: drop-shadow(0 0 8px rgb(244 201 107 / 0.9));
+  }
+}
+.santa-glow {
+  animation: santa-glow 2.8s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-flake {
+    display: none;
+  }
+  .santa-bulb,
+  .santa-rise,
+  .santa-sway,
+  .santa-glow {
+    animation: none;
+  }
+}
+
+/* Envelope reveal */
+.santa-envelope-flap {
+  transform-origin: 50% 0;
+  transition: transform 600ms cubic-bezier(0.3, 0.7, 0.2, 1);
+}
+.santa-envelope[data-open="true"] .santa-envelope-flap {
+  transform: rotateX(180deg);
+}
+.santa-envelope-letter {
+  transition: transform 700ms 350ms cubic-bezier(0.2, 0.9, 0.2, 1.1);
+}
+.santa-envelope[data-open="true"] .santa-envelope-letter {
+  transform: translateY(-46%);
+}
+@keyframes santa-flip-in {
+  from {
+    opacity: 0;
+    transform: perspective(900px) rotateY(-80deg) scale(0.92);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.santa-flip-in {
+  animation: santa-flip-in 650ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+/* Confetti */
+.santa-confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  pointer-events: none;
+  overflow: hidden;
+}
+.santa-confetti span {
+  position: absolute;
+  top: -12px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: santa-confetti-fall 1.8s cubic-bezier(0.2, 0.6, 0.4, 1) forwards;
+}
+@keyframes santa-confetti-fall {
+  to {
+    transform: translate3d(var(--dx, 0), 105vh, 0) rotate(var(--spin, 540deg));
+    opacity: 0.9;
+  }
+}
+
+/* Gift wrapping on submit */
+@keyframes santa-lid-drop {
+  0% {
+    transform: translateY(-60px) rotate(-8deg);
+    opacity: 0;
+  }
+  60% {
+    transform: translateY(4px) rotate(0);
+    opacity: 1;
+  }
+  100% {
+    transform: none;
+  }
+}
+@keyframes santa-pop {
+  0% {
+    transform: scale(0.4);
+    opacity: 0;
+  }
+  70% {
+    transform: scale(1.08);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+@keyframes santa-fly-off {
+  to {
+    transform: translate(240px, -160px) scale(0.3) rotate(18deg);
+    opacity: 0;
+  }
+}
+.santa-lid-drop {
+  animation: santa-lid-drop 550ms 150ms cubic-bezier(0.3, 0.8, 0.3, 1.2) both;
+}
+.santa-pop {
+  animation: santa-pop 450ms cubic-bezier(0.3, 0.8, 0.3, 1.2) both;
+}
+.santa-fly-off {
+  animation: santa-fly-off 600ms 1300ms ease-in forwards;
+}
+
+/* Gift pile */
+.santa-pile:hover .santa-pile-box,
+.santa-pile:focus-visible .santa-pile-box {
+  animation: santa-bounce 600ms ease-in-out;
+}
+@keyframes santa-bounce {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  40% {
+    transform: translateY(-5px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-envelope-flap,
+  .santa-envelope-letter {
+    transition: none;
+  }
+  .santa-confetti {
+    display: none;
+  }
+  .santa-flip-in,
+  .santa-lid-drop,
+  .santa-pop,
+  .santa-fly-off,
+  .santa-pile:hover .santa-pile-box {
+    animation: none;
+  }
+}
+
+/* Desktop only: the app shows from 1024px; below that, a friendly holding screen. */
+.santa-gate-mobile,
+.santa-gate-narrow {
+  display: none;
+}
+@media (max-width: 1023px) {
+  .santa-app {
+    display: none;
+  }
+  .santa-gate-narrow {
+    display: flex;
+  }
+}
+@media (max-width: 1023px) and (pointer: coarse) {
+  .santa-gate-narrow {
+    display: none;
+  }
+  .santa-gate-mobile {
+    display: flex;
+  }
+}
+
+/* ---------- Christmas trimmings ---------- */
+
+/* Candy-cane edge on a cream card. */
+.santa-card-trim {
+  position: relative;
+}
+.santa-card-trim::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 5px;
+  background: repeating-linear-gradient(-45deg, #c21f30 0 10px, #fff8f2 10px 20px);
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  pointer-events: none;
+}
+
+/* Advent "door" in the handbook. */
+.santa-door {
+  position: relative;
+  padding: 0.85rem 0.75rem 0.75rem;
+  border-radius: 0.85rem;
+  background: #fff;
+  border: 1px solid rgb(138 22 40 / 0.12);
+  box-shadow: 0 6px 14px -10px rgb(0 0 0 / 0.5);
+  overflow: hidden;
+}
+.santa-door::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 5px;
+  background: var(--ribbon, var(--santa-red));
+}
+
+/* Wax seal */
+.santa-seal {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #e0505c, #a3162c 60%, #6d0c1b);
+  color: #f4c96b;
+  font-size: 1.3rem;
+  box-shadow:
+    0 0 0 3px rgb(163 22 44 / 0.35),
+    0 6px 12px -4px rgb(0 0 0 / 0.5);
+  transform: rotate(-12deg);
+}
+
+/* Snowy hills along the bottom, behind content. */
+.santa-ground {
+  position: fixed;
+  inset: auto 0 0;
+  width: 100%;
+  height: 110px;
+  z-index: -1;
+  pointer-events: none;
+}
+
+/* Moon and the passing sleigh. */
+.santa-moon {
+  position: absolute;
+  right: 0;
+  top: 0;
+  width: 54px;
+  height: 54px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 40% 40%, #fffaf0, #f6e6c4 70%);
+  box-shadow: 0 0 40px 12px rgb(255 240 200 / 0.25);
+  opacity: 0.85;
+}
+.santa-sleigh {
+  position: absolute;
+  top: 14px;
+  right: -10%;
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  font-size: 1.35rem;
+  filter: drop-shadow(0 0 6px rgb(255 240 200 / 0.5));
+  animation: santa-sleigh 26s linear infinite;
+  animation-delay: 3s;
+  opacity: 0;
+}
+.santa-sleigh-trail {
+  position: absolute;
+  left: 100%;
+  top: 55%;
+  width: 120px;
+  height: 2px;
+  background: linear-gradient(90deg, rgb(244 201 107 / 0.9), transparent);
+  border-radius: 2px;
+}
+@keyframes santa-sleigh {
+  0% {
+    transform: translate(0, 0);
+    opacity: 0;
+  }
+  3% {
+    opacity: 1;
+  }
+  32% {
+    transform: translate(-130vw, 30px);
+    opacity: 1;
+  }
+  33%,
+  100% {
+    transform: translate(-130vw, 30px);
+    opacity: 0;
+  }
+}
+
+/* ---------- Stage curtain ---------- */
+.santa-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  pointer-events: none;
+}
+.santa-curtain[data-state="closed"] {
+  pointer-events: auto;
+}
+.santa-curtain-panel {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 50.5%;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.35), transparent 18%, transparent 75%, rgb(0 0 0 / 0.45)),
+    repeating-linear-gradient(
+      90deg,
+      #5e0a17 0,
+      #93142a 18px,
+      #c2283d 30px,
+      #a3182f 42px,
+      #5e0a17 64px
+    );
+  box-shadow: inset 0 0 80px rgb(0 0 0 / 0.5);
+  transition: transform 1.6s cubic-bezier(0.7, 0, 0.25, 1);
+}
+.santa-curtain-panel::after {
+  /* Gold hem, then a tie-back once the curtains are open. */
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 10px;
+  background: linear-gradient(180deg, #f8d88d, #c9952f);
+}
+.santa-curtain-left {
+  left: 0;
+  transform-origin: left center;
+}
+.santa-curtain-right {
+  right: 0;
+  transform-origin: right center;
+}
+.santa-curtain[data-state="opening"] .santa-curtain-panel,
+.santa-curtain[data-state="open"] .santa-curtain-panel {
+  transform: scaleX(0.06);
+}
+.santa-valance {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 44px;
+  background:
+    linear-gradient(180deg, rgb(0 0 0 / 0.3), transparent),
+    repeating-linear-gradient(90deg, #7a0e1f 0, #a3182f 12px, #7a0e1f 24px);
+  border-bottom: 3px solid #e6b445;
+  box-shadow: 0 6px 18px rgb(0 0 0 / 0.45);
+}
+.santa-valance::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 20px;
+  background: radial-gradient(
+      circle at 50% 0,
+      #8a1224 0 17px,
+      #e6b445 17px 20px,
+      transparent 20.5px
+    )
+    0 0 / 44px 20px repeat-x;
+}
+
+.santa-curtain-call {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  transition:
+    opacity 500ms ease,
+    transform 600ms ease;
+}
+.santa-curtain[data-state="opening"] .santa-curtain-call {
+  opacity: 0;
+  transform: translateY(-30px);
+}
+.santa-plaque {
+  position: relative;
+  max-width: 46rem;
+  padding: 2.5rem 3.5rem;
+  text-align: center;
+  border-radius: 1.5rem;
+  background:
+    radial-gradient(ellipse at 50% 0, rgb(244 201 107 / 0.18), transparent 70%), rgb(30 4 10 / 0.72);
+  border: 2px solid #e6b445;
+  box-shadow:
+    0 0 0 6px rgb(230 180 69 / 0.18),
+    0 30px 60px -20px rgb(0 0 0 / 0.8);
+  backdrop-filter: blur(3px);
+}
+.santa-plaque::before,
+.santa-plaque::after {
+  content: "❄";
+  position: absolute;
+  top: 1rem;
+  color: #f4c96b;
+  opacity: 0.6;
+}
+.santa-plaque::before {
+  left: 1.2rem;
+}
+.santa-plaque::after {
+  right: 1.2rem;
+}
+
+/* The pull rope beside the plaque. */
+.santa-rope {
+  position: absolute;
+  top: 44px;
+  left: calc(50% + 25rem);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: 50% 0;
+  animation: santa-sway 3.5s ease-in-out infinite;
+}
+.santa-rope:hover {
+  animation-play-state: paused;
+}
+.santa-rope {
+  cursor: grab;
+  touch-action: none;
+}
+.santa-rope[data-dragging="true"] {
+  cursor: grabbing;
+  animation: none;
+}
+.santa-rope-cord {
+  width: 6px;
+  height: 46vh;
+  background: repeating-linear-gradient(170deg, #f8d88d 0 5px, #b9862a 5px 9px);
+  border-radius: 3px;
+}
+.santa-rope-tassel {
+  width: 26px;
+  height: 44px;
+  margin-top: -2px;
+  border-radius: 10px 10px 4px 4px;
+  background:
+    linear-gradient(180deg, #f8d88d 0 10px, transparent 10px),
+    repeating-linear-gradient(90deg, #e6b445 0 3px, #b9862a 3px 5px);
+  box-shadow: 0 6px 12px rgb(0 0 0 / 0.45);
+}
+.santa-rope-hint {
+  margin-top: 0.5rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #f4c96b;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+/* ---------- Floating music button ---------- */
+.santa-music {
+  position: fixed;
+  right: 1.25rem;
+  bottom: 1.25rem;
+  z-index: 55;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.45rem 1rem 0.45rem 0.45rem;
+  border-radius: 999px;
+  background: linear-gradient(180deg, #c93a45, #8a1628);
+  border: 2px solid #e6b445;
+  color: #fff8ea;
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 10px 24px -8px rgb(0 0 0 / 0.7);
+  cursor: pointer;
+  transition: transform 150ms ease;
+}
+.santa-music:hover {
+  transform: translateY(-2px);
+}
+.santa-music-bell {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 50%;
+  background: rgb(255 248 234 / 0.15);
+  transform-origin: 50% 15%;
+}
+.santa-music[data-playing="true"] .santa-music-bell {
+  animation: santa-ring 1.2s ease-in-out infinite;
+}
+.santa-music[data-playing="false"] .santa-music-bell {
+  opacity: 0.75;
+}
+@keyframes santa-ring {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  20% {
+    transform: rotate(16deg);
+  }
+  40% {
+    transform: rotate(-14deg);
+  }
+  60% {
+    transform: rotate(8deg);
+  }
+  80% {
+    transform: rotate(-4deg);
+  }
+}
+.santa-music-notes {
+  position: absolute;
+  left: 0.8rem;
+  top: -0.3rem;
+  pointer-events: none;
+}
+.santa-music-notes span {
+  position: absolute;
+  color: #f4c96b;
+  font-size: 0.95rem;
+  opacity: 0;
+  animation: santa-note 2.4s ease-out infinite;
+}
+.santa-music-notes span:nth-child(2) {
+  left: 0.7rem;
+  animation-delay: 0.8s;
+}
+.santa-music-notes span:nth-child(3) {
+  left: -0.4rem;
+  animation-delay: 1.6s;
+}
+@keyframes santa-note {
+  0% {
+    transform: translateY(0);
+    opacity: 0;
+  }
+  20% {
+    opacity: 1;
+  }
+  100% {
+    transform: translate(6px, -34px);
+    opacity: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .santa-curtain-panel,
+  .santa-curtain-call {
+    transition: none;
+  }
+  .santa-rope,
+  .santa-music[data-playing="true"] .santa-music-bell {
+    animation: none;
+  }
+  .santa-sleigh,
+  .santa-music-notes {
+    display: none;
+  }
+}
+
+/* Company tree lights */
+.santa-tree-bulb {
+  filter: drop-shadow(0 0 3px currentColor);
+  animation: santa-twinkle 2.4s ease-in-out infinite;
+}
+.santa-tree-star {
+  filter: drop-shadow(0 0 4px #ffd76a);
+  animation: santa-glow 2.8s ease-in-out infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-tree-bulb,
+  .santa-tree-star {
+    animation: none;
+  }
+}
+
+/* Bunting flags flutter a little. */
+.santa-flag {
+  transform-box: view-box;
+  transform-origin: 0 0;
+  animation: santa-flutter 3.2s ease-in-out infinite;
+}
+@keyframes santa-flutter {
+  0%,
+  100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-flag {
+    animation: none;
+  }
+}
+
+/* Gift card: cream greeting card with a soft pattern and a gift tag. */
+.santa-giftcard {
+  background:
+    radial-gradient(circle at 12px 12px, rgb(194 31 48 / 0.06) 2px, transparent 2.5px) 0 0 / 24px
+      24px,
+    linear-gradient(160deg, #fffdf8, #fff3e2);
+  box-shadow:
+    0 0 0 1px rgb(138 22 40 / 0.08),
+    0 24px 48px -20px rgb(0 0 0 / 0.65);
+}
+.santa-tag {
+  position: relative;
+  padding: 0.2rem 0.75rem 0.2rem 1.15rem;
+  background: #fff;
+  border: 1px dashed rgb(138 22 40 / 0.35);
+  border-radius: 0.35rem 0.6rem 0.6rem 0.35rem;
+  transform: rotate(2deg);
+}
+.santa-tag::before {
+  content: "";
+  position: absolute;
+  left: 0.4rem;
+  top: 50%;
+  width: 0.35rem;
+  height: 0.35rem;
+  margin-top: -0.175rem;
+  border-radius: 50%;
+  background: var(--santa-gold-deep);
+}
+
+/* Photo viewer controls */
+.santa-viewer-btn {
+  display: grid;
+  place-items: center;
+  height: 2.5rem;
+  min-width: 2.5rem;
+  border-radius: 999px;
+  background: rgb(255 248 234 / 0.12);
+  border: 1px solid rgb(244 201 107 / 0.35);
+  color: var(--santa-cream);
+  font-weight: 800;
+  font-size: 1.15rem;
+  cursor: pointer;
+  transition: background-color 150ms ease;
+}
+.santa-viewer-btn:hover:not(:disabled) {
+  background: rgb(255 248 234 / 0.22);
+}
+.santa-viewer-btn:disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Week-ahead baubles */
+.santa-bauble {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.9rem;
+  height: 2.9rem;
+  border-radius: 50%;
+  transform-origin: 50% -0.6rem;
+  background: radial-gradient(
+    circle at 35% 30%,
+    color-mix(in srgb, var(--bauble) 35%, white),
+    var(--bauble) 55%,
+    color-mix(in srgb, var(--bauble) 60%, black)
+  );
+  box-shadow: 0 6px 14px -6px rgb(0 0 0 / 0.7);
+}
+.santa-bauble[data-state="done"] {
+  background: radial-gradient(circle at 35% 30%, #fff4c8, #f4c96b 50%, #b9862a);
+  box-shadow:
+    0 0 16px 2px rgb(244 201 107 / 0.55),
+    0 6px 14px -6px rgb(0 0 0 / 0.7);
+}
+.santa-bauble[data-state="next"] {
+  box-shadow:
+    0 0 0 3px rgb(255 248 234 / 0.85),
+    0 0 22px 4px color-mix(in srgb, var(--bauble) 70%, transparent);
+}
+.santa-bauble[data-state="later"] {
+  filter: saturate(0.55) brightness(0.8);
+}
+.santa-bauble-cap {
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  width: 0.85rem;
+  height: 0.5rem;
+  margin-left: -0.425rem;
+  border-radius: 0.15rem;
+  background: linear-gradient(180deg, #f8d88d, #b9862a);
+}
+.santa-bauble-cap::before {
+  content: "";
+  position: absolute;
+  bottom: 100%;
+  left: 50%;
+  width: 1px;
+  height: 0.45rem;
+  background: #e6b445;
+}
+.santa-bauble-check {
+  position: absolute;
+  right: -0.3rem;
+  bottom: -0.2rem;
+  display: grid;
+  place-items: center;
+  width: 1.15rem;
+  height: 1.15rem;
+  border-radius: 50%;
+  background: #1f6b45;
+  color: #fff;
+  font-size: 0.7rem;
+  font-weight: 900;
+  border: 2px solid #fff8ea;
+}
+
+/* ---------- Reveal: lineup ---------- */
+.santa-lineup-card {
+  border-radius: 1.1rem;
+  background: linear-gradient(170deg, #fffdf8, #fff1dd);
+  color: var(--santa-ink);
+  box-shadow: 0 10px 22px -14px rgb(0 0 0 / 0.7);
+  transition:
+    transform 140ms ease,
+    box-shadow 140ms ease;
+  cursor: pointer;
+}
+.santa-lineup-card:not(:disabled):hover {
+  transform: translateY(-3px);
+}
+.santa-lineup-card:disabled {
+  cursor: default;
+}
+.santa-lineup-card[data-done="true"] {
+  background: rgb(255 248 234 / 0.55);
+}
+.santa-lineup-card[data-lit="true"] {
+  transform: scale(1.06);
+  box-shadow:
+    0 0 0 4px #f4c96b,
+    0 0 34px 8px rgb(244 201 107 / 0.75);
+}
+.santa-lineup-card[data-winner="true"] {
+  transform: scale(1.1);
+  box-shadow:
+    0 0 0 5px #f4c96b,
+    0 0 50px 14px rgb(244 201 107 / 0.9);
+}
+.santa-lucky:not(:disabled) {
+  animation: santa-glow 2.2s ease-in-out infinite;
+}
+
+/* ---------- Reveal: stage ---------- */
+.santa-spotlight {
+  background:
+    radial-gradient(ellipse 45% 60% at 50% 0%, rgb(255 236 180 / 0.22), transparent 70%),
+    radial-gradient(ellipse 70% 40% at 50% 100%, rgb(0 0 0 / 0.35), transparent 70%),
+    rgb(30 4 10 / 0.35);
+  box-shadow: inset 0 0 0 1px rgb(244 201 107 / 0.18);
+}
+.santa-stage:fullscreen {
+  height: 100dvh;
+  padding: 1.5rem 2rem;
+  background:
+    radial-gradient(ellipse 70% 45% at 50% -8%, rgb(244 201 107 / 0.2), transparent 70%),
+    linear-gradient(180deg, #6a1120 0%, #4a0a17 45%, var(--santa-night) 100%);
+}
+@keyframes santa-shake {
+  0%,
+  100% {
+    transform: rotate(0);
+  }
+  15% {
+    transform: rotate(-7deg) translateY(-4px);
+  }
+  30% {
+    transform: rotate(6deg);
+  }
+  45% {
+    transform: rotate(-5deg) translateY(-3px);
+  }
+  60% {
+    transform: rotate(4deg);
+  }
+  75% {
+    transform: rotate(-2deg);
+  }
+}
+.santa-shake {
+  animation: santa-shake 0.55s ease-in-out 2;
+}
+@keyframes santa-lid-pop {
+  0%,
+  70% {
+    transform: none;
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-120px) rotate(-18deg);
+    opacity: 0;
+  }
+}
+.santa-lid-pop {
+  animation: santa-lid-pop 1.1s ease-in forwards;
+}
+@keyframes santa-drum {
+  0%,
+  100% {
+    transform: rotate(-8deg) scale(1);
+  }
+  50% {
+    transform: rotate(8deg) scale(1.12);
+  }
+}
+.santa-drum {
+  display: inline-block;
+  animation: santa-drum 0.18s ease-in-out infinite;
+}
+.santa-dots span {
+  animation: santa-blink 1.2s infinite;
+  opacity: 0;
+}
+.santa-dots span:nth-child(2) {
+  animation-delay: 0.25s;
+}
+.santa-dots span:nth-child(3) {
+  animation-delay: 0.5s;
+}
+@keyframes santa-blink {
+  40%,
+  100% {
+    opacity: 1;
+  }
+}
+@keyframes santa-bob {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-8px);
+  }
+}
+.santa-bob {
+  animation: santa-bob 2.4s ease-in-out infinite;
+}
+@keyframes santa-unmask {
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-6deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06) rotate(2deg);
+  }
+  100% {
+    transform: none;
+  }
+}
+.santa-unmask {
+  animation: santa-unmask 700ms cubic-bezier(0.2, 0.8, 0.2, 1.1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-lucky,
+  .santa-shake,
+  .santa-lid-pop,
+  .santa-drum,
+  .santa-dots span,
+  .santa-bob,
+  .santa-unmask {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Reveal stage: the spotlight person's banner, hung from a gold rod, with polaroid photos. */
+.santa-banner {
+  border-radius: 1.25rem 1.25rem 0.5rem 0.5rem;
+  background:
+    radial-gradient(ellipse 80% 30% at 50% 0%, rgb(244 201 107 / 0.18), transparent 70%),
+    linear-gradient(180deg, #7a1424 0%, #5a0d1b 60%, #3e0712 100%);
+  box-shadow:
+    inset 0 0 0 1px rgb(244 201 107 / 0.35),
+    inset 0 0 0 6px rgb(122 20 36),
+    inset 0 0 0 7px rgb(244 201 107 / 0.25),
+    0 18px 40px rgb(0 0 0 / 0.35);
+  scrollbar-width: thin;
+}
+.santa-banner::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 1.25rem;
+  right: 1.25rem;
+  height: 4px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #b8862b, #f4c96b, #b8862b);
+}
+.santa-polaroid {
+  position: relative;
+  flex-shrink: 0;
+  background: #fffdf8;
+  padding: 0.5rem 0.5rem 1.6rem;
+  border-radius: 0.25rem;
+  box-shadow: 0 10px 24px rgb(0 0 0 / 0.35);
+}
+.santa-polaroid::before {
+  /* A strip of tape holding the photo up. */
+  content: "";
+  position: absolute;
+  top: -0.55rem;
+  left: 50%;
+  width: 3.5rem;
+  height: 1.1rem;
+  transform: translateX(-50%) rotate(-4deg);
+  background: rgb(244 201 107 / 0.75);
+  box-shadow: 0 1px 2px rgb(0 0 0 / 0.2);
+}
+.santa-polaroid-small {
+  padding: 0.3rem 0.3rem 0.9rem;
+}
+.santa-polaroid-small::before {
+  /* Pegged to the line instead of taped. */
+  top: -0.7rem;
+  width: 0.45rem;
+  height: 1rem;
+  transform: translateX(-50%);
+  border-radius: 2px;
+  background: #b8862b;
+}
+.santa-photo-line {
+  background: linear-gradient(#e6b445, #e6b445) center 0.1rem / 100% 1px no-repeat;
+}
+
+/* Gift preview: a little browser window. */
+.santa-browser {
+  border-radius: 1rem;
+  background: #fff;
+  box-shadow:
+    0 0 0 1px rgb(244 201 107 / 0.45),
+    0 18px 40px rgb(0 0 0 / 0.35);
+}
+.santa-browser-bar {
+  background: linear-gradient(180deg, #f6ede0, #ecdfcc);
+  border-bottom: 1px solid rgb(74 10 23 / 0.12);
+}

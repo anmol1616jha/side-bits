@@ -1,5 +1,6 @@
 import { readFileSync } from "node:fs";
 import type { NextConfig } from "next";
+import { NOINDEX, securityHeaders } from "./security-headers.ts";
 
 const manifest = JSON.parse(readFileSync(new URL("./package.json", import.meta.url), "utf8")) as {
   dependencies: Record<string, string>;
@@ -14,46 +15,47 @@ const workspacePackages = Object.keys(manifest.dependencies).filter((name) =>
 const isDev = process.env.NODE_ENV === "development";
 
 /**
- * Pages are statically generated, so per-request nonces aren't available and
- * Next's inline hydration scripts (and the theme script) need 'unsafe-inline'.
- * The policy still blocks third-party scripts, plugins, framing and form posts
- * elsewhere. Styles allow inline for React style attributes and Next.js internals.
- * If a project ever renders untrusted HTML, revisit this with nonces.
+ * Virtual Secret Santa talks to its own API (apps/santa-api). Its origin is public config, not a
+ * secret, and has to be allowed for fetch() under the Content Security Policy.
  */
-const contentSecurityPolicy = [
-  "default-src 'self'",
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
-  "style-src 'self' 'unsafe-inline'",
-  "img-src 'self' data: blob:",
-  "font-src 'self'",
-  `connect-src 'self'${isDev ? " ws:" : ""}`,
-  "object-src 'none'",
-  "base-uri 'self'",
-  "form-action 'self'",
-  "frame-ancestors 'none'",
-  ...(isDev ? [] : ["upgrade-insecure-requests"]),
-].join("; ");
+function originOf(url: string | undefined): string {
+  if (!url) return "";
+  try {
+    return new URL(url).origin;
+  } catch {
+    throw new Error(`NEXT_PUBLIC_SANTA_API_URL is not a valid URL: ${url}`);
+  }
+}
+const santaApiOrigin = originOf(process.env.NEXT_PUBLIC_SANTA_API_URL);
 
-const securityHeaders = [
-  { key: "Content-Security-Policy", value: contentSecurityPolicy },
-  { key: "X-Content-Type-Options", value: "nosniff" },
-  { key: "X-Frame-Options", value: "DENY" },
-  { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
-  { key: "Cross-Origin-Opener-Policy", value: "same-origin" },
-  {
-    key: "Permissions-Policy",
-    value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()",
-  },
-  // Only takes effect over HTTPS; harmless locally.
-  { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
-];
-
+/**
+ * Production is a static export (plain files in `out/`, served by Render's static hosting), so
+ * there is no Next server to send headers: the host sends them (render.yaml). `next dev` still
+ * sends the same headers itself, so the policy is exercised while developing.
+ */
 const nextConfig: NextConfig = {
   transpilePackages: workspacePackages,
   poweredByHeader: false,
-  async headers() {
-    return [{ source: "/:path*", headers: securityHeaders }];
-  },
+  // Each page becomes `page/index.html`, which any static host serves at `/page/`.
+  trailingSlash: true,
+  ...(isDev
+    ? {
+        async headers() {
+          return [
+            {
+              source: "/:path*",
+              headers: securityHeaders({ apiOrigin: santaApiOrigin, dev: true }),
+            },
+            { source: "/santa/:path*", headers: [NOINDEX] },
+            { source: "/santa", headers: [NOINDEX] },
+          ];
+        },
+      }
+    : {
+        output: "export" as const,
+        // No image server in a static export; images are served as they are.
+        images: { unoptimized: true },
+      }),
 };
 
 export default nextConfig;

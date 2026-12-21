@@ -1,0 +1,93 @@
+# Render Blueprint: the whole side-bits site plus the Secret Santa API, both on free plans.
+# Render → New → Blueprint → pick this repository. Values marked `sync: false` are asked for
+# once in the dashboard and never stored here. Step-by-step guide: apps/santa-api/README.md.
+services:
+  # The Secret Santa API (Express + MongoDB Atlas). Free web services sleep after ~15 minutes
+  # idle and take up to a minute to wake.
+  - type: web
+    name: side-bits-santa-api
+    runtime: node
+    plan: free
+    region: singapore # closest Render region to Atlas AWS Mumbai
+    branch: main
+    buildCommand: yarn install --frozen-lockfile
+    startCommand: yarn workspace @side-bits/santa-api start
+    healthCheckPath: /api/health
+    # Redeploy only when the API, or code it uses, changes.
+    buildFilter:
+      paths:
+        - apps/santa-api/**
+        - packages/santa-shared/**
+        - packages/config/**
+        - package.json
+        - yarn.lock
+    domains:
+      - santa-api.anmol1616jha.com
+    envVars:
+      - key: MONGODB_URI
+        sync: false
+      - key: ALLOWED_ORIGINS
+        value: https://side-bits.anmol1616jha.com
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: 22.22.0
+
+  # The website: a static export of apps/web (`next build` writes apps/web/out). Static sites are
+  # free, never sleep, and are served from Render's CDN.
+  - type: web
+    name: side-bits
+    runtime: static
+    branch: main
+    buildCommand: yarn install --frozen-lockfile && yarn build
+    staticPublishPath: ./apps/web/out
+    buildFilter:
+      ignoredPaths:
+        - apps/santa-api/**
+    domains:
+      - side-bits.anmol1616jha.com
+    envVars:
+      # Both are baked into the build; change them and the site must be rebuilt.
+      - key: SITE_URL
+        value: https://side-bits.anmol1616jha.com
+      - key: NEXT_PUBLIC_SANTA_API_URL
+        value: https://santa-api.anmol1616jha.com
+      - key: NODE_VERSION
+        value: 22.22.0
+    # There is no Next.js server in a static export, so Render sends the security headers.
+    # Generated from apps/web/security-headers.ts; a test fails if the two drift apart.
+    headers:
+      - path: /*
+        name: Content-Security-Policy
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; font-src 'self'; connect-src 'self' https://santa-api.anmol1616jha.com; frame-src https:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+      - path: /*
+        name: X-Content-Type-Options
+        value: "nosniff"
+      - path: /*
+        name: X-Frame-Options
+        value: "DENY"
+      - path: /*
+        name: Referrer-Policy
+        value: "strict-origin-when-cross-origin"
+      - path: /*
+        name: Cross-Origin-Opener-Policy
+        value: "same-origin"
+      - path: /*
+        name: Permissions-Policy
+        value: "camera=(), microphone=(), geolocation=(), payment=(), usb=(), browsing-topics=()"
+      - path: /*
+        name: Strict-Transport-Security
+        value: "max-age=63072000; includeSubDomains"
+      - path: /santa/*
+        name: X-Robots-Tag
+        value: "noindex, nofollow"
+      # Next writes the social card and touch icon without a file extension; nosniff needs the type.
+      - path: /opengraph-image
+        name: Content-Type
+        value: "image/png"
+      - path: /apple-icon
+        name: Content-Type
+        value: "image/png"
+      - path: /projects/*/opengraph-image-*
+        name: Content-Type
+        value: "image/png"

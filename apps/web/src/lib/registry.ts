@@ -7,6 +7,8 @@ import jsonFixer from "@side-bits/sidequest-json-fixer/project.config";
 import { JsonFixerPreview } from "@side-bits/sidequest-json-fixer/preview";
 import randomTopicGenerator from "@side-bits/sidequest-random-topic-generator/project.config";
 import { RandomTopicGeneratorPreview } from "@side-bits/sidequest-random-topic-generator/preview";
+import secretSanta from "@side-bits/sidequest-secret-santa/project.config";
+import { SecretSantaPreview } from "@side-bits/sidequest-secret-santa/preview";
 import tinyTextLab from "@side-bits/sidequest-tiny-text-lab/project.config";
 import { TinyTextLabPreview } from "@side-bits/sidequest-tiny-text-lab/preview";
 import wordGenerator from "@side-bits/sidequest-word-generator/project.config";
@@ -48,6 +50,10 @@ const entries: RegistryEntry[] = [
   {
     metadata: wordGenerator,
     Preview: WordGeneratorPreview,
+  },
+  {
+    metadata: secretSanta,
+    Preview: SecretSantaPreview,
   },
 ];
 

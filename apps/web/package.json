@@ -6,15 +6,16 @@
   "scripts": {
     "dev": "next dev",
     "build": "next build",
-    "start": "next start",
     "typecheck": "next typegen && tsc --noEmit",
     "test": "vitest run"
   },
   "dependencies": {
     "@side-bits/project-contract": "0.0.0",
+    "@side-bits/santa-shared": "0.0.0",
     "@side-bits/sidequest-dice-roller": "0.0.0",
     "@side-bits/sidequest-json-fixer": "0.0.0",
     "@side-bits/sidequest-random-topic-generator": "0.0.0",
+    "@side-bits/sidequest-secret-santa": "0.0.0",
     "@side-bits/sidequest-tiny-text-lab": "0.0.0",
     "@side-bits/sidequest-word-generator": "0.0.0",
     "@side-bits/ui": "0.0.0",

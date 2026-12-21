@@ -3,8 +3,13 @@ import { siteConfig } from "@/config/site";
 import { collectionPath, getCollections } from "@/lib/collections";
 import { getVisibleProjects, projectPath } from "@/lib/registry";
 
+// Generated once at build time: the site is a static export.
+export const dynamic = "force-static";
+
 export default function sitemap(): MetadataRoute.Sitemap {
-  const url = (path: string) => new URL(path, siteConfig.url).toString();
+  // Pages live at `/page/` (trailingSlash), so list them there, matching their canonical URLs.
+  const url = (path: string) =>
+    new URL(path.endsWith("/") ? path : `${path}/`, siteConfig.url).toString();
   const projects = getVisibleProjects();
   const latestUpdate = projects
     .map((project) => project.updatedAt)

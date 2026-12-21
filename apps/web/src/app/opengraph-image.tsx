@@ -1,6 +1,9 @@
 import { siteConfig } from "@/config/site";
 import { renderSocialImage, socialImageContentType, socialImageSize } from "@/lib/social-image";
 
+// Generated once at build time: the site is a static export.
+export const dynamic = "force-static";
+
 export const alt = `${siteConfig.name}: ${siteConfig.tagline}`;
 export const size = socialImageSize;
 export const contentType = socialImageContentType;

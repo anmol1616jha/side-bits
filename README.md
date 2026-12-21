@@ -42,10 +42,14 @@ Then open [http://localhost:3000](http://localhost:3000).
 
 ### Production build
 
+The site is a static export: `yarn build` writes plain files to `apps/web/out`, ready for any static host. To look at the build locally, serve that folder with any static file server, for example:
+
 ```sh
 yarn build
-yarn start
+npx serve apps/web/out
 ```
+
+Security headers come from `apps/web/security-headers.ts`. `yarn dev` sends them itself; in production the host sends them (`render.yaml`, checked against that file by a test).
 
 To build for a real domain, set `SITE_URL` first. It's used for canonical links, the sitemap and social previews. You can set it in your host's environment, or locally in `apps/web/.env.local` (copy `apps/web/.env.example`; Next.js reads env files from the app folder, not the repository root):
 
@@ -58,13 +62,16 @@ SITE_URL=https://example.com yarn build
 | Command                  | What it does                                 |
 | ------------------------ | -------------------------------------------- |
 | `yarn dev`               | Run the site locally with hot reload         |
-| `yarn build`             | Create a production build                    |
-| `yarn start`             | Serve the production build                   |
+| `yarn build`             | Build the static site into `apps/web/out`    |
 | `yarn test`              | Run all tests                                |
 | `yarn lint`              | Check code style and project boundaries      |
 | `yarn typecheck`         | Check types across the whole repository      |
 | `yarn format`            | Format everything with Prettier              |
 | `yarn validate:projects` | Check that every project is set up correctly |
+
+### Deploying
+
+`render.yaml` deploys everything to Render's free plans: the site as a static site and the Secret Santa API as a web service (with MongoDB Atlas's free cluster). Step by step: [apps/santa-api/README.md](apps/santa-api/README.md#deploy-to-render-free).
 
 ### Troubleshooting
 
