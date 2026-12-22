@@ -8,6 +8,7 @@ import {
   type ReceivedGifts,
 } from "@side-bits/santa-shared";
 import { AppShell } from "../components/app-shell";
+import { CarnivalChampions } from "../carnival/champions";
 import { Avatar } from "../components/avatar";
 import { ReceivedGiftsView } from "../components/received-gifts";
 import { ApiError, api } from "../lib/api";
@@ -69,11 +70,16 @@ function MemoryWall() {
   const current = selected ? gifts[selected] : undefined;
   return (
     <div className="pt-2">
-      <h1 className="santa-display text-4xl font-semibold text-(--santa-cream)">Memory Lane</h1>
-      <p className="mt-1 text-(--santa-ice)/85">
-        The Christmas village is closed for the year. Browse everyone&apos;s gifts and the notes
-        that came with them.
-      </p>
+      <div className="flex items-end justify-between gap-6">
+        <div>
+          <h1 className="santa-display text-4xl font-semibold text-(--santa-cream)">Memory Lane</h1>
+          <p className="mt-1 text-(--santa-ice)/85">
+            The Christmas village is closed for the year. Browse everyone&apos;s gifts and the notes
+            that came with them.
+          </p>
+        </div>
+        <CarnivalChampions />
+      </div>
       {error && (
         <p role="alert" className="santa-card mt-4 p-4 font-semibold">
           {error}

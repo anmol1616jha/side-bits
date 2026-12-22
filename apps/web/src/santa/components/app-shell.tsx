@@ -6,6 +6,7 @@ import {
   Compass,
   DoorOpen,
   Drama,
+  FerrisWheel,
   Gift,
   House,
   Images,
@@ -55,6 +56,13 @@ function navFor(me: Me, state: EventState | undefined): NavItem[] {
       label: "Memory Lane",
       hint: "Memories",
       icon: Images,
+    },
+    // Games until the boards freeze, and their final standings until Memory Lane opens.
+    !after("MEMORY_READ_ONLY") && {
+      href: "/santa/carnival",
+      label: "Carnival",
+      hint: "Games",
+      icon: FerrisWheel,
     },
     { href: "/santa/profile", label: "My Little Corner", hint: "Your profile", icon: Armchair },
     // The reveal is over once Memory Lane opens; the page still works by link.

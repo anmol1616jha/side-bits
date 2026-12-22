@@ -1203,3 +1203,49 @@
   background: linear-gradient(180deg, #f6ede0, #ecdfcc);
   border-bottom: 1px solid rgb(74 10 23 / 0.12);
 }
+
+/* Christmas Carnival: Ornament Match cards */
+.santa-match-card {
+  aspect-ratio: 1;
+  perspective: 600px;
+  cursor: pointer;
+}
+.santa-match-card:disabled {
+  cursor: default;
+}
+.santa-match-face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 1rem;
+  backface-visibility: hidden;
+  transition: transform 300ms ease;
+}
+.santa-match-back {
+  background:
+    radial-gradient(circle at 50% 50%, rgb(244 201 107 / 0.25), transparent 60%),
+    linear-gradient(160deg, #c23a45, var(--santa-cranberry));
+  border: 2px solid rgb(244 201 107 / 0.6);
+  color: var(--santa-gold);
+  font-size: 1.75rem;
+}
+.santa-match-front {
+  background: var(--santa-cream);
+  font-size: clamp(1.75rem, 4vh, 2.75rem);
+  transform: rotateY(180deg);
+}
+.santa-match-card[data-shown="true"] .santa-match-back {
+  transform: rotateY(180deg);
+}
+.santa-match-card[data-shown="true"] .santa-match-front {
+  transform: rotateY(0);
+}
+.santa-match-card:not(:disabled):hover .santa-match-back {
+  filter: brightness(1.1);
+}
+@media (prefers-reduced-motion: reduce) {
+  .santa-match-face {
+    transition: none;
+  }
+}

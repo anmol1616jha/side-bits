@@ -7,6 +7,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errors.ts";
 import { adminRouter } from "./routes/admin.ts";
 import { adminGiftsRouter } from "./routes/admin-gifts.ts";
 import { adminRevealRouter } from "./routes/admin-reveal.ts";
+import { adminCarnivalRouter, carnivalRouter } from "./routes/carnival.ts";
 import { authRouter } from "./routes/auth.ts";
 import { eventRouter } from "./routes/event.ts";
 import { giftsRouter } from "./routes/gifts.ts";
@@ -47,8 +48,16 @@ export function createApp(env: Pick<Env, "allowedOrigins" | "sessionTtlHours">) 
     adminRouter(),
     adminGiftsRouter(),
     adminRevealRouter({ siteOrigins: env.allowedOrigins }),
+    adminCarnivalRouter(),
   );
-  app.use("/api", requireAuth, participantsRouter(), giftsRouter(), receivedRouter());
+  app.use(
+    "/api",
+    requireAuth,
+    participantsRouter(),
+    giftsRouter(),
+    receivedRouter(),
+    carnivalRouter(),
+  );
 
   app.use(notFoundHandler);
   app.use(errorHandler);
