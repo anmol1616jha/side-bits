@@ -9,6 +9,7 @@ import {
 import { auth } from "../middleware/auth.ts";
 import type { ParticipantDoc, ParticipantFields } from "../models/participant.ts";
 import { Photo } from "../models/photo.ts";
+import { PhotoComment } from "../models/photo-comment.ts";
 import { getEventState } from "../services/event-settings.ts";
 import { toMe } from "../services/serialize.ts";
 import { HttpError } from "../utils/http-error.ts";
@@ -94,6 +95,8 @@ export function meRouter() {
     user.photoIds.splice(index, 1);
     await user.save();
     await Photo.deleteOne({ _id: photoId, ownerId: user._id });
+    // A removed (or replaced) photo takes its comments with it.
+    await PhotoComment.deleteMany({ photoId, ownerId: user._id });
     res.json(await serializeMe(user));
   });
 

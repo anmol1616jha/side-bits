@@ -6,17 +6,46 @@ import { isAtLeast, type EventState } from "./event.ts";
  * Everything here is used by both the site and the API, so the rules can't drift apart.
  */
 
-export const CARNIVAL_GAMES = ["gift-catch", "ornament-match"] as const;
+export const CARNIVAL_GAMES = [
+  "gift-catch",
+  "ornament-match",
+  "reindeer-dash",
+  "present-stack",
+  "snowball-toss",
+] as const;
 export type CarnivalGame = (typeof CARNIVAL_GAMES)[number];
 
-export const CARNIVAL_GAME_INFO: Record<CarnivalGame, { title: string; blurb: string }> = {
+export const CARNIVAL_GAME_INFO: Record<
+  CarnivalGame,
+  { title: string; blurb: string; rules: string }
+> = {
   "gift-catch": {
     title: "Gift Catch",
     blurb: "Steer the sleigh, catch the presents, dodge the coal. 45 seconds, 3 lives.",
+    rules: "Presents are 10 points, golden ones 50. Catching coal costs a life.",
   },
   "ornament-match": {
     title: "Ornament Match",
     blurb: "Find all 8 pairs of ornaments. Be quick, and miss as few as you can.",
+    rules: "You start on 5,000. Every second costs 50, and every wrong pair costs 50.",
+  },
+  "reindeer-dash": {
+    title: "Reindeer Dash",
+    blurb:
+      "Gallop across the rooftops. Jump the chimneys, duck the garlands. One bump ends the run.",
+    rules: "Space, ↑ or click to jump. Hold ↓ to duck. It gets faster the further you go.",
+  },
+  "present-stack": {
+    title: "Present Stack",
+    blurb:
+      "Drop each present onto the tower. Overhang gets sliced off, so aim true. How high can you go?",
+    rules:
+      "Click or press Space to drop. 10 points a present, 20 for a perfect drop. Three perfects in a row widen it again.",
+  },
+  "snowball-toss": {
+    title: "Snowball Toss",
+    blurb: "Elves keep popping up in the windows. Hit them with snowballs. 45 seconds, 3 lives.",
+    rules: "Click to throw. Elves are 10 points, golden elves 30. Hitting a reindeer costs a life.",
   },
 };
 

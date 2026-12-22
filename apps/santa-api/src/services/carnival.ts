@@ -4,8 +4,11 @@ import {
   CARNIVAL_GAMES,
   CARNIVAL_RUN_TTL_MS,
   ORNAMENT_MATCH,
+  dashMaxScore,
   giftCatchMaxScore,
   ornamentMatchScore,
+  snowballMaxScore,
+  stackMaxScore,
   type CarnivalBoard,
   type CarnivalBoards,
   type CarnivalFinishInput,
@@ -51,19 +54,36 @@ async function scoreRun(
     throw new HttpError(400, "That game ran too long to count. Start a new one!");
   }
 
-  if (game === "gift-catch") {
-    // A small allowance for the clock starting on the server before the first frame.
-    const max = giftCatchMaxScore(run.seed, elapsed + 1000);
-    if (input.score > max || input.score % 10 !== 0) {
-      throw new HttpError(400, "That score doesn't add up. Give it another go!");
+  const doesntAddUp = () => new HttpError(400, "That score doesn't add up. Give it another go!");
+  // `elapsed + 1000`: a small allowance for the clock starting on the server before the first frame.
+  switch (game) {
+    case "gift-catch": {
+      const max = giftCatchMaxScore(run.seed, elapsed + 1000);
+      if (input.score > max || input.score % 10 !== 0) throw doesntAddUp();
+      return input.score;
     }
-    return input.score;
+    case "ornament-match": {
+      if (elapsed < ORNAMENT_MATCH.minMs) {
+        throw new HttpError(400, "That was faster than any elf could manage. Give it another go!");
+      }
+      return ornamentMatchScore(elapsed, input.misses);
+    }
+    case "reindeer-dash": {
+      if (input.score > dashMaxScore(elapsed + 1000)) throw doesntAddUp();
+      return input.score;
+    }
+    case "present-stack": {
+      if (input.score > stackMaxScore(elapsed + 1000) || input.score % 10 !== 0) {
+        throw doesntAddUp();
+      }
+      return input.score;
+    }
+    case "snowball-toss": {
+      const max = snowballMaxScore(run.seed, elapsed + 1000);
+      if (input.score > max || input.score % 10 !== 0) throw doesntAddUp();
+      return input.score;
+    }
   }
-
-  if (elapsed < ORNAMENT_MATCH.minMs) {
-    throw new HttpError(400, "That was faster than any elf could manage. Give it another go!");
-  }
-  return ornamentMatchScore(elapsed, input.misses);
 }
 
 async function rankOf(game: CarnivalGame, score: number, achievedAt: Date): Promise<number> {

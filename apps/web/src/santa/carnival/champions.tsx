@@ -24,7 +24,7 @@ export function CarnivalChampions() {
   return (
     <Link
       href="/santa/carnival"
-      className="santa-card-dark flex shrink-0 items-center gap-4 px-4 py-2 text-sm hover:bg-[#fff]/10"
+      className="santa-card-dark flex max-w-[44rem] flex-wrap items-center justify-end gap-x-4 gap-y-1.5 px-4 py-2 text-sm hover:bg-[#fff]/10"
       title="See the final carnival standings"
     >
       <Trophy aria-hidden size={20} className="text-(--santa-gold)" />

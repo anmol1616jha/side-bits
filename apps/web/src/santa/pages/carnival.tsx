@@ -1,7 +1,15 @@
 "use client";
 
 import { useCallback, useState } from "react";
-import { Gift, Sparkles, Trophy } from "lucide-react";
+import {
+  Footprints,
+  Gift,
+  Layers,
+  Snowflake,
+  Sparkles,
+  Trophy,
+  type LucideIcon,
+} from "lucide-react";
 import {
   CARNIVAL_GAMES,
   CARNIVAL_GAME_INFO,
@@ -14,6 +22,9 @@ import { Confetti } from "../components/confetti";
 import { GiftCatch } from "../carnival/gift-catch";
 import { Leaderboard } from "../carnival/leaderboard";
 import { OrnamentMatch } from "../carnival/ornament-match";
+import { PresentStack } from "../carnival/present-stack";
+import { ReindeerDash } from "../carnival/reindeer-dash";
+import { SnowballToss } from "../carnival/snowball-toss";
 import { useCarnivalBoards } from "../carnival/use-carnival";
 import { ApiError, api, send } from "../lib/api";
 import { useSession } from "../lib/session";
@@ -24,6 +35,39 @@ export function CarnivalPage() {
       <Carnival />
     </AppShell>
   );
+}
+
+const ICONS: Record<CarnivalGame, LucideIcon> = {
+  "gift-catch": Gift,
+  "ornament-match": Sparkles,
+  "reindeer-dash": Footprints,
+  "present-stack": Layers,
+  "snowball-toss": Snowflake,
+};
+
+/** One round of a game. Every game but Ornament Match plays from the server's seed. */
+function GameScreen({
+  game,
+  run,
+  onDone,
+}: {
+  game: CarnivalGame;
+  run: CarnivalRunStart;
+  onDone: (score: number, misses: number) => void;
+}) {
+  const scored = (score: number) => onDone(score, 0);
+  switch (game) {
+    case "gift-catch":
+      return <GiftCatch seed={run.seed} onFinish={scored} />;
+    case "ornament-match":
+      return <OrnamentMatch onFinish={(misses) => onDone(0, misses)} />;
+    case "reindeer-dash":
+      return <ReindeerDash seed={run.seed} onFinish={scored} />;
+    case "present-stack":
+      return <PresentStack seed={run.seed} onFinish={scored} />;
+    case "snowball-toss":
+      return <SnowballToss seed={run.seed} onFinish={scored} />;
+  }
 }
 
 type Stage =
@@ -87,11 +131,11 @@ function Carnival() {
           </h1>
           <p className="mt-1 text-(--santa-ice)/85">
             {open
-              ? "Two quick games, one scoreboard each. Your best score counts."
+              ? `${CARNIVAL_GAMES.length} quick games, one scoreboard each. Your best score counts.`
               : "The carnival has closed for the year. These are the final standings."}
           </p>
         </div>
-        <div role="tablist" aria-label="Games" className="flex gap-2">
+        <div role="tablist" aria-label="Games" className="flex shrink-0 gap-2">
           {CARNIVAL_GAMES.map((g) => (
             <button
               key={g}
@@ -104,13 +148,12 @@ function Carnival() {
                 setStage({ kind: "ready" });
                 setError(null);
               }}
-              className={`santa-btn santa-btn-small ${g === game ? "santa-btn-gold" : "santa-btn-ghost text-(--santa-ice)"}`}
+              className={`santa-btn santa-btn-small whitespace-nowrap ${g === game ? "santa-btn-gold" : "santa-btn-ghost text-(--santa-ice)"}`}
             >
-              {g === "gift-catch" ? (
-                <Gift aria-hidden size={16} />
-              ) : (
-                <Sparkles aria-hidden size={16} />
-              )}
+              {(() => {
+                const Icon = ICONS[g];
+                return <Icon aria-hidden size={16} />;
+              })()}
               {CARNIVAL_GAME_INFO[g].title}
             </button>
           ))}
@@ -123,14 +166,11 @@ function Carnival() {
           className="santa-card-dark flex min-h-0 items-center justify-center overflow-hidden p-4"
         >
           {stage.kind === "playing" ? (
-            game === "gift-catch" ? (
-              <GiftCatch
-                seed={stage.run.seed}
-                onFinish={(score) => void submit(stage.run.runId, score, 0)}
-              />
-            ) : (
-              <OrnamentMatch onFinish={(misses) => void submit(stage.run.runId, 0, misses)} />
-            )
+            <GameScreen
+              game={game}
+              run={stage.run}
+              onDone={(score, misses) => void submit(stage.run.runId, score, misses)}
+            />
           ) : (
             <div className="max-w-md text-center">
               {stage.kind === "result" ? (
@@ -141,15 +181,7 @@ function Carnival() {
                     {info.title}
                   </h2>
                   <p className="mt-2 text-(--santa-ice)">{info.blurb}</p>
-                  {game === "gift-catch" ? (
-                    <p className="mt-2 text-sm text-(--santa-ice)/75">
-                      Presents are 10 points, golden ones 50. Catching coal costs a life.
-                    </p>
-                  ) : (
-                    <p className="mt-2 text-sm text-(--santa-ice)/75">
-                      You start on 5,000. Every second costs 50, and every wrong pair costs 50.
-                    </p>
-                  )}
+                  <p className="mt-2 text-sm text-(--santa-ice)/75">{info.rules}</p>
                 </>
               )}
               {error && (
