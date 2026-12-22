@@ -470,7 +470,7 @@ function AddPeople({ onAdded }: { onAdded: () => Promise<void> }) {
   }
 
   return (
-    <div className="grid grid-cols-[1fr_1.2fr] gap-6">
+    <div className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.2fr)] gap-6">
       <form onSubmit={submit} className="santa-card space-y-3 p-6">
         <h2 className="santa-display text-xl font-semibold text-(--santa-berry)">
           Add to the allowlist
@@ -624,7 +624,7 @@ function EventSettingsForm() {
     );
 
   return (
-    <form onSubmit={save} className="grid grid-cols-[1.4fr_1fr] gap-6">
+    <form onSubmit={save} className="grid grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] gap-6">
       <section className="santa-card p-6">
         <h2 className="santa-display text-xl font-semibold text-(--santa-berry)">Timeline</h2>
         <p className="santa-muted text-sm">

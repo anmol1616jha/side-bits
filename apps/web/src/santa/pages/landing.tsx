@@ -157,7 +157,7 @@ export function Entrance({ withCurtain }: { withCurtain: boolean }) {
 
       <div
         inert={state === "closed"}
-        className="relative mx-auto grid w-full max-w-[68rem] flex-1 grid-cols-[1.4fr_1fr] items-center gap-10 px-8 pt-24 pb-10"
+        className="relative mx-auto grid w-full max-w-[68rem] flex-1 grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)] items-center gap-10 px-8 pt-24 pb-10"
       >
         <Handbook settings={settings} />
         <div className="santa-rise relative" style={{ animationDelay: "250ms" }}>

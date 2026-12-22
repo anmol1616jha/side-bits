@@ -70,7 +70,7 @@ function Dashboard() {
   return (
     <>
       <PhaseBanner event={event} participates={me.participates} isAdmin={me.role === "admin"} />
-      <div className="grid grid-cols-[1.35fr_1fr] gap-6 pt-4">
+      <div className="grid grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] gap-6 pt-4">
         <div className="space-y-6">
           <section className="santa-card santa-rise flex items-center gap-6 p-7">
             <Avatar id={me.avatarId} size={104} />

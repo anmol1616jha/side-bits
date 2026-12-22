@@ -83,7 +83,7 @@ function Person({ id }: { id: string }) {
           onClose={() => setViewing(false)}
         />
       )}
-      <div className="mt-4 grid grid-cols-[1.1fr_1fr] gap-6">
+      <div className="mt-4 grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6">
         <section className="santa-card santa-rise overflow-hidden p-4">
           <div className="relative aspect-[4/3] overflow-hidden rounded-xl bg-(--santa-ice)">
             {mainPhoto ? (

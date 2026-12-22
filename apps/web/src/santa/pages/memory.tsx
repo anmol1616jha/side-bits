@@ -79,7 +79,7 @@ function MemoryWall() {
           {error}
         </p>
       )}
-      <div className="mt-5 grid h-[calc(100dvh-14rem)] min-h-[28rem] grid-cols-[16rem_1fr] gap-6">
+      <div className="mt-5 grid h-[calc(100dvh-14rem)] min-h-[28rem] grid-cols-[16rem_minmax(0,1fr)] gap-6">
         <ul className="santa-card-dark min-h-0 space-y-1 overflow-auto p-3">
           {(people ?? []).map((p) => (
             <li key={p.id}>

@@ -366,7 +366,7 @@ function MainGiftPanel({
   }
 
   return (
-    <div className="grid grid-cols-[16rem_1fr_1fr] items-start gap-6">
+    <div className="grid grid-cols-[16rem_minmax(0,1fr)_minmax(0,1fr)] items-start gap-6">
       <RecipientTag person={recipient} title="You're the Secret Santa for" />
       <form onSubmit={save} noValidate className="santa-card space-y-4 p-6">
         <h2 className="santa-display text-2xl font-semibold text-(--santa-berry)">
@@ -569,7 +569,7 @@ function ExtraGiftsPanel({
   }
 
   return (
-    <div className="grid grid-cols-[1.15fr_1fr] items-start gap-6">
+    <div className="grid grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] items-start gap-6">
       <div className="space-y-4">
         {match && !studio.mainGift && (
           <p className="rounded-xl bg-(--santa-gold) px-4 py-3 text-sm font-semibold text-(--santa-night)">
@@ -768,7 +768,9 @@ function SentList({
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-semibold">To {g.recipientName}</p>
-                <p className="truncate text-(--santa-ice)/80">{g.message}</p>
+                <p className="line-clamp-2 text-(--santa-ice)/80 [overflow-wrap:anywhere]">
+                  {g.message}
+                </p>
               </div>
               {canTakeBack &&
                 (takingBack === g.id ? (

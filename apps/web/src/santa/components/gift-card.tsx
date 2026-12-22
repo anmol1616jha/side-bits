@@ -132,7 +132,7 @@ function GiftBody({
   return (
     <div className={divider ? "mt-3 border-t border-dashed border-(--santa-berry)/20 pt-3" : ""}>
       <p
-        className={`santa-display relative leading-snug whitespace-pre-line break-words italic ${
+        className={`santa-display relative leading-snug whitespace-pre-line italic [overflow-wrap:anywhere] ${
           compact ? "mt-3 text-lg" : "mt-4 min-h-16 text-xl"
         }`}
       >

@@ -98,7 +98,7 @@ function ProfileEditor() {
         </p>
       )}
 
-      <fieldset disabled={locked} className="grid grid-cols-[1fr_1.1fr] gap-6">
+      <fieldset disabled={locked} className="grid grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)] gap-6">
         <div className="space-y-4">
           <section className="santa-card px-6 py-4">
             <div className="flex items-center justify-between">
