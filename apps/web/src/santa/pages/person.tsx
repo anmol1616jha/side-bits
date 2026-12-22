@@ -8,9 +8,11 @@ import { AppShell } from "../components/app-shell";
 import { Avatar } from "../components/avatar";
 import { AuthedPhoto } from "../components/authed-photo";
 import { GiftPile } from "../components/gift-pile";
+import { PhotoComments } from "../components/photo-comments";
 import { PhotoViewer } from "../components/photo-viewer";
 import { useGiftAction } from "../lib/use-gift-action";
 import { useGiftPiles } from "../lib/use-gift-piles";
+import { usePhotoComments } from "../lib/use-photo-comments";
 import { ApiError, api } from "../lib/api";
 import { useSession } from "../lib/session";
 
@@ -36,6 +38,7 @@ function Person({ id }: { id: string }) {
   const [viewing, setViewing] = useState(false);
   const piles = useGiftPiles();
   const giftAction = useGiftAction();
+  const comments = usePhotoComments(id);
 
   useEffect(() => {
     if (!VALID_ID.test(id)) return;
@@ -71,6 +74,7 @@ function Person({ id }: { id: string }) {
 
   const answers = PROFILE_PROMPTS.filter((p) => person.prompts[p.key].trim());
   const mainPhoto = person.photoIds[active];
+  const commentCount = (photoId: string) => comments.data?.byPhoto[photoId]?.length ?? 0;
 
   return (
     <div className="pt-4">
@@ -81,6 +85,7 @@ function Person({ id }: { id: string }) {
           start={active}
           name={person.displayName}
           onClose={() => setViewing(false)}
+          sidebar={(photoId) => <PhotoComments photoId={photoId} state={comments} />}
         />
       )}
       <div className="mt-4 grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6">
@@ -103,7 +108,23 @@ function Person({ id }: { id: string }) {
                   ⤢ View full screen
                 </span>
               </button>
-            ) : (
+            ) : null}
+            {/* Beside the photo button, not inside it: buttons can't nest. */}
+            {mainPhoto && comments.data && (
+              <button
+                type="button"
+                onClick={() => setViewing(true)}
+                className="absolute bottom-3 left-3 rounded-full bg-[#000]/60 px-3 py-1 text-xs font-bold text-[#fff] hover:bg-[#000]/75"
+              >
+                💬{" "}
+                {commentCount(mainPhoto) === 0
+                  ? comments.data.canComment
+                    ? "Add a comment"
+                    : "No comments yet"
+                  : `${commentCount(mainPhoto)} comment${commentCount(mainPhoto) === 1 ? "" : "s"}`}
+              </button>
+            )}
+            {!mainPhoto && (
               <div className="grid size-full place-items-center text-(--santa-muted)">
                 No photos yet
               </div>
@@ -118,9 +139,17 @@ function Person({ id }: { id: string }) {
                   onClick={() => setActive(i)}
                   aria-label={`Show photo ${i + 1}`}
                   aria-pressed={i === active}
-                  className={`size-20 overflow-hidden rounded-lg ${i === active ? "ring-3 ring-(--santa-red)" : "opacity-75 hover:opacity-100"}`}
+                  className={`relative size-20 overflow-hidden rounded-lg ${i === active ? "ring-3 ring-(--santa-red)" : "opacity-75 hover:opacity-100"}`}
                 >
                   <AuthedPhoto photoId={photoId} alt="" className="size-full" />
+                  {commentCount(photoId) > 0 && (
+                    <span
+                      className="absolute right-1 bottom-1 rounded-full bg-[#000]/65 px-1.5 text-[11px] font-bold text-[#fff]"
+                      aria-label={`${commentCount(photoId)} comments`}
+                    >
+                      💬 {commentCount(photoId)}
+                    </span>
+                  )}
                 </button>
               ))}
             </div>

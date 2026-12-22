@@ -1,6 +1,13 @@
 import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
-import { giftCatchMaxScore, ornamentMatchScore } from "@side-bits/santa-shared";
+import {
+  PRESENT_STACK,
+  dashMaxScore,
+  giftCatchMaxScore,
+  ornamentMatchScore,
+  snowballMaxScore,
+  stackMaxScore,
+} from "@side-bits/santa-shared";
 import { CarnivalRun } from "../src/models/carnival.ts";
 import { EventConfig } from "../src/models/event-config.ts";
 import { updateEventSettings } from "../src/services/event-settings.ts";
@@ -147,6 +154,86 @@ describe("carnival", () => {
     expect((await request(app).delete(path).set(bearer(hr))).status).toBe(204);
     const board = await request(app).get("/api/carnival").set(bearer(token));
     expect(board.body.boards["ornament-match"].entries).toEqual([]);
+  });
+
+  it("caps Reindeer Dash at the distance anyone could run", async () => {
+    await makeUser("asha@example.com");
+    const token = await login("asha@example.com");
+    const run = await start(token, "reindeer-dash");
+    await age(run.runId, 20_000);
+    const max = dashMaxScore(20_000);
+    const ok = await finish(token, "reindeer-dash", { runId: run.runId, score: max - 5 });
+    expect(ok.status).toBe(200);
+    expect(ok.body.score).toBe(max - 5);
+
+    const cheat = await start(token, "reindeer-dash");
+    await age(cheat.runId, 5_000);
+    expect((await finish(token, "reindeer-dash", { runId: cheat.runId, score: max })).status).toBe(
+      400,
+    );
+  });
+
+  it("caps Present Stack at one perfect drop per pause", async () => {
+    await makeUser("asha@example.com");
+    const token = await login("asha@example.com");
+    const run = await start(token, "present-stack");
+    await age(run.runId, 20_000);
+    const ok = await finish(token, "present-stack", { runId: run.runId, score: 300 });
+    expect(ok.status).toBe(200);
+    expect(ok.body.score).toBe(300);
+
+    const quick = await start(token, "present-stack");
+    await age(quick.runId, PRESENT_STACK.settleMs * 5);
+    expect(
+      (
+        await finish(token, "present-stack", {
+          runId: quick.runId,
+          score: stackMaxScore(PRESENT_STACK.settleMs * 5 + 1000) + 20,
+        })
+      ).status,
+    ).toBe(400);
+
+    const odd = await start(token, "present-stack");
+    await age(odd.runId, 20_000);
+    expect((await finish(token, "present-stack", { runId: odd.runId, score: 25 })).status).toBe(
+      400,
+    );
+  });
+
+  it("caps Snowball Toss at hitting every elf", async () => {
+    await makeUser("asha@example.com");
+    const token = await login("asha@example.com");
+    const run = await start(token, "snowball-toss");
+    await age(run.runId, 46_000);
+    const max = snowballMaxScore(run.seed, 46_000);
+    expect((await finish(token, "snowball-toss", { runId: run.runId, score: max })).status).toBe(
+      200,
+    );
+
+    const cheat = await start(token, "snowball-toss");
+    await age(cheat.runId, 46_000);
+    const over = snowballMaxScore(cheat.seed, 46_000) + 10;
+    expect((await finish(token, "snowball-toss", { runId: cheat.runId, score: over })).status).toBe(
+      400,
+    );
+  });
+
+  it("keeps a separate board for every game", async () => {
+    await makeUser("asha@example.com");
+    const token = await login("asha@example.com");
+    const run = await start(token, "reindeer-dash");
+    await age(run.runId, 10_000);
+    await finish(token, "reindeer-dash", { runId: run.runId, score: 100 });
+    const board = await request(app).get("/api/carnival").set(bearer(token));
+    expect(Object.keys(board.body.boards).sort()).toEqual([
+      "gift-catch",
+      "ornament-match",
+      "present-stack",
+      "reindeer-dash",
+      "snowball-toss",
+    ]);
+    expect(board.body.boards["reindeer-dash"].entries).toHaveLength(1);
+    expect(board.body.boards["gift-catch"].entries).toEqual([]);
   });
 
   it("404s unknown games", async () => {

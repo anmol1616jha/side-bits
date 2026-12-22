@@ -6,6 +6,7 @@ import {
   useRef,
   useState,
   type PointerEvent,
+  type ReactNode,
   type WheelEvent,
 } from "react";
 import { createPortal } from "react-dom";
@@ -20,17 +21,20 @@ const clamp = (value: number, min: number, max: number) => Math.min(Math.max(val
 /**
  * Full-screen photo viewer: arrows or ← → to move between photos, + / − / the wheel to zoom, drag
  * to look around a zoomed photo, double-click to zoom in or reset, Esc to close.
+ * `sidebar` adds a column beside the photo (the person page uses it for comments).
  */
 export function PhotoViewer({
   photoIds,
   start,
   name,
   onClose,
+  sidebar,
 }: {
   photoIds: string[];
   start: number;
   name: string;
   onClose: () => void;
+  sidebar?: (photoId: string) => ReactNode;
 }) {
   const [index, setIndex] = useState(start);
   const [zoom, setZoom] = useState(1);
@@ -64,6 +68,10 @@ export function PhotoViewer({
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
+      // While typing (in the sidebar), only Esc belongs to the viewer.
+      const target = e.target as HTMLElement | null;
+      const typing = target?.closest("input, textarea, [contenteditable='true']");
+      if (typing && e.key !== "Escape") return;
       if (e.key === "Escape") onClose();
       else if (e.key === "ArrowRight" && count > 1) go(1);
       else if (e.key === "ArrowLeft" && count > 1) go(-1);
@@ -152,48 +160,51 @@ export function PhotoViewer({
         </div>
       </div>
 
-      <div
-        className={`relative min-h-0 flex-1 overflow-hidden ${zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"}`}
-        onWheel={onWheel}
-        onPointerDown={onPointerDown}
-        onPointerMove={onPointerMove}
-        onPointerUp={onPointerUp}
-        onPointerCancel={onPointerUp}
-        onDoubleClick={() => setZoomTo(zoom > 1 ? 1 : 2)}
-      >
+      <div className="flex min-h-0 flex-1">
         <div
-          className="absolute inset-6 flex items-center justify-center transition-transform duration-150 ease-out select-none"
-          style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}
+          className={`relative min-h-0 min-w-0 flex-1 overflow-hidden ${zoom > 1 ? "cursor-grab active:cursor-grabbing" : "cursor-zoom-in"}`}
+          onWheel={onWheel}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={onPointerUp}
+          onPointerCancel={onPointerUp}
+          onDoubleClick={() => setZoomTo(zoom > 1 ? 1 : 2)}
         >
-          <AuthedPhoto
-            key={photoIds[index]}
-            photoId={photoIds[index]!}
-            alt={`Photo ${index + 1} of ${name}`}
-            fit="contain"
-            className="pointer-events-none max-h-full max-w-full rounded-lg shadow-2xl"
-          />
-        </div>
+          <div
+            className="absolute inset-6 flex items-center justify-center transition-transform duration-150 ease-out select-none"
+            style={{ transform: `scale(${zoom}) translate(${pan.x}px, ${pan.y}px)` }}
+          >
+            <AuthedPhoto
+              key={photoIds[index]}
+              photoId={photoIds[index]!}
+              alt={`Photo ${index + 1} of ${name}`}
+              fit="contain"
+              className="pointer-events-none max-h-full max-w-full rounded-lg shadow-2xl"
+            />
+          </div>
 
-        {count > 1 && (
-          <>
-            <button
-              type="button"
-              className="santa-viewer-btn absolute top-1/2 left-5 size-12 -translate-y-1/2 text-2xl"
-              onClick={() => go(-1)}
-              aria-label="Previous photo"
-            >
-              ‹
-            </button>
-            <button
-              type="button"
-              className="santa-viewer-btn absolute top-1/2 right-5 size-12 -translate-y-1/2 text-2xl"
-              onClick={() => go(1)}
-              aria-label="Next photo"
-            >
-              ›
-            </button>
-          </>
-        )}
+          {count > 1 && (
+            <>
+              <button
+                type="button"
+                className="santa-viewer-btn absolute top-1/2 left-5 size-12 -translate-y-1/2 text-2xl"
+                onClick={() => go(-1)}
+                aria-label="Previous photo"
+              >
+                ‹
+              </button>
+              <button
+                type="button"
+                className="santa-viewer-btn absolute top-1/2 right-5 size-12 -translate-y-1/2 text-2xl"
+                onClick={() => go(1)}
+                aria-label="Next photo"
+              >
+                ›
+              </button>
+            </>
+          )}
+        </div>
+        {sidebar?.(photoIds[index]!)}
       </div>
       <p className="pb-4 text-center text-xs text-(--santa-ice)/60">
         Scroll or + / − to zoom · drag to move around · double-click to zoom · Esc to close

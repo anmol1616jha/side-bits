@@ -4,3 +4,7 @@ export * from "./schemas.ts";
 export * from "./gifts.ts";
 export type * from "./api-types.ts";
 export * from "./carnival.ts";
+export * from "./comments.ts";
+export * from "./carnival-dash.ts";
+export * from "./carnival-stack.ts";
+export * from "./carnival-snowball.ts";
