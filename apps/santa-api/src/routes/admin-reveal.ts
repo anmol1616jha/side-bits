@@ -13,6 +13,7 @@ import { Gift } from "../models/gift.ts";
 import { Participant } from "../models/participant.ts";
 import { RecipientReveal, RevealStage } from "../models/reveal.ts";
 import { audit } from "../services/audit.ts";
+import { linkPreview } from "../services/link-preview.ts";
 import { getEventInfo, getEventState } from "../services/event-settings.ts";
 import {
   consoleState,
@@ -56,8 +57,22 @@ async function nameOf(id: unknown): Promise<string> {
 }
 
 /** HR's live reveal console. Every action is stored and audited, so a refresh resumes exactly. */
-export function adminRevealRouter() {
+export function adminRevealRouter({ siteOrigins }: { siteOrigins: readonly string[] }) {
   const router = Router();
+
+  /**
+   * The stage's preview of a gift once its card is open: frame or rich card (see link-preview).
+   * Only opened gifts, so it can't be used to peek ahead or to fetch arbitrary addresses.
+   */
+  router.get("/reveal/gifts/:id/preview", async (req, res) => {
+    await assertOpen();
+    const id = String(req.params.id);
+    if (!/^[a-f0-9]{24}$/i.test(id)) throw new HttpError(404, "Gift not found.");
+    const gift = await Gift.findOne({ _id: id, giftRevealedAt: { $ne: null } }, { url: 1 }).lean();
+    if (!gift) throw new HttpError(404, "Gift not found.");
+    res.set("Cache-Control", "private, max-age=600");
+    res.json(await linkPreview(gift.url, siteOrigins));
+  });
 
   router.get("/reveal", async (_req, res) => {
     res.json(await consoleState(liveRevealOpen(await getEventState())));

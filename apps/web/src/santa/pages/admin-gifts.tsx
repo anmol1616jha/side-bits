@@ -56,7 +56,7 @@ export function DrawAndGifts({ timeZone, inExchange }: { timeZone: string; inExc
     );
 
   return (
-    <div className="grid grid-cols-[1.1fr_1fr] gap-6">
+    <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(0,1fr)] gap-6">
       <div className="space-y-6">
         <DrawPanel
           summary={summary}
@@ -322,13 +322,15 @@ function ReviewPanel({
                   {g.kind === "main" ? "Main" : "Extra"}
                 </span>
               </div>
-              <p className="mt-1.5 line-clamp-3 whitespace-pre-line">{g.message}</p>
-              <div className="mt-2 flex items-center justify-between gap-2">
+              <p className="mt-1.5 line-clamp-3 whitespace-pre-line [overflow-wrap:anywhere]">
+                {g.message}
+              </p>
+              <div className="mt-2 flex items-start justify-between gap-3">
                 <a
                   href={g.url}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="min-w-0 truncate font-semibold text-(--santa-berry) underline"
+                  className="min-w-0 font-semibold [overflow-wrap:anywhere] text-(--santa-berry) underline"
                 >
                   {g.url}
                 </a>

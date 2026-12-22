@@ -218,3 +218,17 @@ export interface ReceivedGifts {
   recipient: PublicProfile;
   groups: ReceivedGiftGroup[];
 }
+
+/** A gift link as the server sees it: whether it can be framed, and its preview card. */
+export interface LinkPreview {
+  url: string;
+  /** True: show it in a frame. False: the site refuses frames. Null: couldn't tell. */
+  frameable: boolean | null;
+  title: string | null;
+  description: string | null;
+  siteName: string | null;
+  /** The page's preview picture, inline as a data URL. */
+  image: string | null;
+  /** The site's icon, inline as a data URL. */
+  icon: string | null;
+}

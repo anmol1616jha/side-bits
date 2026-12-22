@@ -46,7 +46,7 @@ export function createApp(env: Pick<Env, "allowedOrigins" | "sessionTtlHours">) 
     requireAdmin,
     adminRouter(),
     adminGiftsRouter(),
-    adminRevealRouter(),
+    adminRevealRouter({ siteOrigins: env.allowedOrigins }),
   );
   app.use("/api", requireAuth, participantsRouter(), giftsRouter(), receivedRouter());
 

@@ -429,7 +429,7 @@ function CardView({
         />
       </div>
       <div className="flex min-h-0 flex-col pt-7">
-        <GiftPreview key={gift.id} url={gift.url} className="flex-1" />
+        <GiftPreview key={gift.id} giftId={gift.id} url={gift.url} className="flex-1" />
       </div>
     </div>
   );
@@ -640,11 +640,11 @@ function PeekPanel({ cards }: { cards: Card[] }) {
                     href={g.url}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="block truncate font-semibold text-(--santa-red) underline"
+                    className="line-clamp-2 font-semibold [overflow-wrap:anywhere] text-(--santa-red) underline"
                   >
                     {g.url}
                   </a>
-                  <p className="santa-muted line-clamp-2">{g.message}</p>
+                  <p className="santa-muted line-clamp-2 [overflow-wrap:anywhere]">{g.message}</p>
                 </li>
               ))}
             </ul>

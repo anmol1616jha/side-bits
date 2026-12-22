@@ -136,3 +136,8 @@ event settings and an HR activity log. Delete the Atlas cluster after the event 
   addresses, which are separate sites). The token is kept in `localStorage`.
 - Roles always come from the database. Participant responses never include other people's emails.
 - Photos are checked by their actual bytes (JPEG/PNG/WebP only) and are served only to logged-in users.
+- Gift previews on the reveal stage: the API fetches an opened gift's page (HR only, during the
+  live reveal) to read its preview details and whether it allows frames. It never connects to
+  private, loopback or cloud-metadata addresses (each address is checked after DNS), uses only
+  the default ports, follows at most 4 redirects, and stops after 5 seconds or 768 KB. Pictures
+  come back inline, so the site's image policy stays `'self'`.
