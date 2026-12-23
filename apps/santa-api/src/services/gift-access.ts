@@ -33,6 +33,7 @@ interface GiftLike {
   kind: string;
   recipientId: Types.ObjectId;
   url: string;
+  photoId?: Types.ObjectId | null;
   message: string;
   flagNote?: string | null;
   createdAt?: Date;
@@ -50,6 +51,7 @@ export async function toSentGifts(gifts: GiftLike[]): Promise<SentGift[]> {
     recipientId: g.recipientId.toString(),
     recipientName: names.get(g.recipientId.toString()) || "A colleague",
     url: g.url,
+    photo: Boolean(g.photoId),
     message: g.message,
     createdAt: (g.createdAt ?? new Date(0)).toISOString(),
     updatedAt: (g.updatedAt ?? new Date(0)).toISOString(),

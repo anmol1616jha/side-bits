@@ -7,7 +7,9 @@ import {
   type GiftReviewItem,
   type SantaStatusRow,
 } from "@side-bits/santa-shared";
-import { ApiError, api, send } from "../lib/api";
+import { AuthedPhoto } from "../components/authed-photo";
+import { PhotoViewer } from "../components/photo-viewer";
+import { ApiError, api, giftPhotoPath, send } from "../lib/api";
 
 const message = (err: unknown, fallback: string) =>
   err instanceof ApiError ? err.message : fallback;
@@ -285,6 +287,23 @@ function ReviewPanel({
   onChanged: () => Promise<void>;
 }) {
   const [busy, setBusy] = useState<string | null>(null);
+  const [viewing, setViewing] = useState<string | null>(null);
+  const [removing, setRemoving] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  async function removePhoto(item: GiftReviewItem) {
+    setBusy(item.id);
+    setError(null);
+    try {
+      await api(`/api/admin/gifts/${item.id}/photo`, send("DELETE", {}));
+      await onChanged();
+    } catch (err) {
+      setError(message(err, "Couldn't remove that photo."));
+    } finally {
+      setBusy(null);
+      setRemoving(null);
+    }
+  }
 
   async function toggleFlag(item: GiftReviewItem) {
     setBusy(item.id);
@@ -304,8 +323,22 @@ function ReviewPanel({
       <h2 className="santa-display text-xl font-semibold text-(--santa-berry)">Check gift links</h2>
       <p className="santa-muted text-sm">
         Every gift, without names, so you can check links open. If one doesn&apos;t, flag it: only
-        its sender sees a note asking them to fix it.
+        its sender sees a note asking them to fix it. A photo that isn&apos;t right for the office
+        can be removed; its sender is asked for a different one.
       </p>
+      {error && (
+        <p role="alert" className="mt-2 text-sm font-semibold text-(--santa-red)">
+          {error}
+        </p>
+      )}
+      {viewing && (
+        <PhotoViewer
+          photoIds={[viewing]}
+          start={0}
+          name="A gift photo"
+          onClose={() => setViewing(null)}
+        />
+      )}
       {items.length === 0 ? (
         <p className="santa-muted mt-4">No gifts yet.</p>
       ) : (
@@ -325,24 +358,68 @@ function ReviewPanel({
               <p className="mt-1.5 line-clamp-3 whitespace-pre-line [overflow-wrap:anywhere]">
                 {g.message}
               </p>
-              <div className="mt-2 flex items-start justify-between gap-3">
-                <a
-                  href={g.url}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="min-w-0 font-semibold [overflow-wrap:anywhere] text-(--santa-berry) underline"
-                >
-                  {g.url}
-                </a>
-                <button
-                  type="button"
-                  className="santa-btn santa-btn-quiet santa-btn-small shrink-0"
-                  disabled={busy === g.id}
-                  onClick={() => void toggleFlag(g)}
-                >
-                  {g.flagNote ? "Clear flag" : "Link broken"}
-                </button>
-              </div>
+              {g.photo ? (
+                <div className="mt-2 flex items-center justify-between gap-3">
+                  <button
+                    type="button"
+                    className="size-16 shrink-0 cursor-zoom-in overflow-hidden rounded-lg bg-[#fff]"
+                    onClick={() => setViewing(giftPhotoPath(g.id))}
+                    aria-label="View this gift photo"
+                  >
+                    <AuthedPhoto photoId={giftPhotoPath(g.id)} alt="" className="size-full" />
+                  </button>
+                  {removing === g.id ? (
+                    <span className="flex shrink-0 items-center gap-2">
+                      <button
+                        type="button"
+                        className="santa-btn santa-btn-primary santa-btn-small"
+                        disabled={busy === g.id}
+                        onClick={() => void removePhoto(g)}
+                      >
+                        Yes, remove
+                      </button>
+                      <button
+                        type="button"
+                        className="santa-btn santa-btn-quiet santa-btn-small"
+                        onClick={() => setRemoving(null)}
+                      >
+                        Keep
+                      </button>
+                    </span>
+                  ) : (
+                    <button
+                      type="button"
+                      className="santa-btn santa-btn-quiet santa-btn-small shrink-0"
+                      onClick={() => setRemoving(g.id)}
+                    >
+                      Remove photo
+                    </button>
+                  )}
+                </div>
+              ) : !g.url ? (
+                <p className="santa-muted mt-2 text-xs">
+                  Photo removed. Waiting for its sender to add a new one.
+                </p>
+              ) : (
+                <div className="mt-2 flex items-start justify-between gap-3">
+                  <a
+                    href={g.url}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="min-w-0 font-semibold [overflow-wrap:anywhere] text-(--santa-berry) underline"
+                  >
+                    {g.url}
+                  </a>
+                  <button
+                    type="button"
+                    className="santa-btn santa-btn-quiet santa-btn-small shrink-0"
+                    disabled={busy === g.id}
+                    onClick={() => void toggleFlag(g)}
+                  >
+                    {g.flagNote ? "Clear flag" : "Link broken"}
+                  </button>
+                </div>
+              )}
             </li>
           ))}
         </ul>

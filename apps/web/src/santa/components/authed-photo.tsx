@@ -3,7 +3,10 @@
 import { useEffect, useState } from "react";
 import { fetchPhotoBlob } from "../lib/api";
 
-/** Loads a profile photo with the login header and shows it from a blob: URL. */
+/**
+ * Loads a photo with the login header and shows it from a blob: URL. `photoId` is a profile photo
+ * id, an API path (a gift photo), or a data: URL (a picture not uploaded yet), shown as it is.
+ */
 export function AuthedPhoto({
   photoId,
   alt,
@@ -19,7 +22,9 @@ export function AuthedPhoto({
   const [src, setSrc] = useState<string | null>(null);
   const [failed, setFailed] = useState(false);
 
+  const inline = photoId.startsWith("data:");
   useEffect(() => {
+    if (inline) return;
     const controller = new AbortController();
     let url: string | null = null;
     fetchPhotoBlob(photoId, controller.signal)
@@ -34,7 +39,7 @@ export function AuthedPhoto({
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [photoId]);
+  }, [photoId, inline]);
 
   if (failed) {
     return (
@@ -43,6 +48,17 @@ export function AuthedPhoto({
       >
         Photo unavailable
       </div>
+    );
+  }
+  if (inline) {
+    return (
+      // eslint-disable-next-line @next/next/no-img-element -- a local data: URL.
+      <img
+        src={photoId}
+        alt={alt}
+        draggable={false}
+        className={`${fit === "contain" ? "object-contain" : "object-cover"} ${className ?? ""}`}
+      />
     );
   }
   if (!src)
