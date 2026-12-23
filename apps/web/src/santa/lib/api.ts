@@ -115,9 +115,16 @@ export const send = (method: string, body?: unknown): RequestInit => ({
   body: body === undefined ? undefined : JSON.stringify(body),
 });
 
-/** Photos need the login header, so they're fetched as blobs rather than plain <img src>. */
+/** Where a photo gift's picture is served. Pass it to AuthedPhoto in place of a photo id. */
+export const giftPhotoPath = (giftId: string) => `/api/gifts/${giftId}/photo`;
+
+/**
+ * Photos need the login header, so they're fetched as blobs rather than plain <img src>.
+ * Takes a profile photo id, or an API path such as giftPhotoPath(...).
+ */
 export async function fetchPhotoBlob(photoId: string, signal?: AbortSignal): Promise<Blob> {
-  const response = await raw(`/api/photos/${photoId}`, { signal });
+  const path = photoId.startsWith("/api/") ? photoId : `/api/photos/${photoId}`;
+  const response = await raw(path, { signal });
   if (!response.ok) throw new ApiError(response.status, "Photo unavailable");
   return response.blob();
 }

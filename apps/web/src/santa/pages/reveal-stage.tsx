@@ -18,6 +18,7 @@ import { FullscreenButton } from "../components/fullscreen-button";
 import { Bow, GiftCard } from "../components/gift-card";
 import { GiftPreview } from "../components/gift-preview";
 import { PhotoViewer } from "../components/photo-viewer";
+import { giftPhotoPath } from "../lib/api";
 import { sleep, useRevealConsole } from "../lib/use-reveal";
 
 export function RevealStagePage() {
@@ -429,8 +430,38 @@ function CardView({
         />
       </div>
       <div className="flex min-h-0 flex-col pt-7">
-        <GiftPreview key={gift.id} giftId={gift.id} url={gift.url} className="flex-1" />
+        {gift.photo ? (
+          <StagePhoto key={gift.id} giftId={gift.id} />
+        ) : (
+          <GiftPreview key={gift.id} giftId={gift.id} url={gift.url} className="flex-1" />
+        )}
       </div>
+    </div>
+  );
+}
+
+/** A photo gift, big on the shared screen; click for the full-screen viewer with zoom. */
+function StagePhoto({ giftId }: { giftId: string }) {
+  const [viewing, setViewing] = useState(false);
+  const src = giftPhotoPath(giftId);
+  return (
+    <div className="santa-browser flex min-h-0 flex-1 flex-col overflow-hidden">
+      <button
+        type="button"
+        onClick={() => setViewing(true)}
+        className="relative min-h-0 flex-1 cursor-zoom-in bg-[#14040a]"
+        aria-label="Open the gift photo full screen"
+      >
+        <AuthedPhoto
+          photoId={src}
+          alt="The gift photo"
+          fit="contain"
+          className="absolute inset-0 size-full"
+        />
+      </button>
+      {viewing && (
+        <PhotoViewer photoIds={[src]} start={0} name="The gift" onClose={() => setViewing(false)} />
+      )}
     </div>
   );
 }
@@ -636,14 +667,22 @@ function PeekPanel({ cards }: { cards: Card[] }) {
             <ul className="mt-2 space-y-1.5">
               {card.gifts.map((g) => (
                 <li key={g.id} className="text-xs">
-                  <a
-                    href={g.url}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="line-clamp-2 font-semibold [overflow-wrap:anywhere] text-(--santa-red) underline"
-                  >
-                    {g.url}
-                  </a>
+                  {g.photo ? (
+                    <div className="size-14 overflow-hidden rounded-lg bg-(--santa-ice)">
+                      <AuthedPhoto photoId={giftPhotoPath(g.id)} alt="" className="size-full" />
+                    </div>
+                  ) : g.url ? (
+                    <a
+                      href={g.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="line-clamp-2 font-semibold [overflow-wrap:anywhere] text-(--santa-red) underline"
+                    >
+                      {g.url}
+                    </a>
+                  ) : (
+                    <p className="santa-muted">Photo removed by HR</p>
+                  )}
                   <p className="santa-muted line-clamp-2 [overflow-wrap:anywhere]">{g.message}</p>
                 </li>
               ))}

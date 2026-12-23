@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { isAtLeast, type EventSettings, type EventState } from "./event.ts";
+import { photoUploadSchema } from "./schemas.ts";
 
 export const GIFT_KINDS = ["main", "additional"] as const;
 export type GiftKind = (typeof GIFT_KINDS)[number];
@@ -60,11 +61,45 @@ export const giftMessageSchema = z
   .transform((value) => value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, "").trim())
   .pipe(z.string().min(1, "Write a short message to go with your gift.").max(MAX_GIFT_MESSAGE));
 
-export const mainGiftSchema = z.object({ url: giftUrlSchema, message: giftMessageSchema });
-export const additionalGiftSchema = z.object({
-  recipientId: z.string().regex(/^[a-f0-9]{24}$/i, "Choose who the gift is for."),
-  url: giftUrlSchema,
+/** Photo gifts a person may have at once (main and extras together), to keep storage bounded. */
+export const MAX_PHOTO_GIFTS = 10;
+
+/**
+ * What's inside a wrap: a link or one photo, never both. `keepPhoto` re-saves the main gift's
+ * current photo with a new message, so the picture isn't uploaded again.
+ */
+const giftContentFields = {
+  url: giftUrlSchema.optional(),
+  photo: photoUploadSchema.shape.dataUrl.optional(),
+  keepPhoto: z.literal(true).optional(),
   message: giftMessageSchema,
+};
+
+function oneContent(
+  value: { url?: string; photo?: string; keepPhoto?: true },
+  ctx: z.RefinementCtx,
+) {
+  const count = [value.url, value.photo, value.keepPhoto].filter((v) => v !== undefined).length;
+  if (count !== 1) {
+    ctx.addIssue({ code: "custom", message: "Add either a link or one photo to your gift." });
+  }
+}
+
+export const mainGiftSchema = z.object(giftContentFields).superRefine(oneContent);
+export const additionalGiftSchema = z
+  .object({
+    recipientId: z.string().regex(/^[a-f0-9]{24}$/i, "Choose who the gift is for."),
+    ...giftContentFields,
+    keepPhoto: z.undefined().optional(),
+  })
+  .superRefine(oneContent);
+
+export const giftPhotoRemoveSchema = z.object({
+  note: z
+    .string()
+    .trim()
+    .max(200)
+    .default("HR removed the photo from this gift. Please add a different photo or a link."),
 });
 
 export const giftFlagSchema = z.object({

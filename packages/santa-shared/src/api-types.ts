@@ -105,7 +105,10 @@ export interface SentGift {
   kind: GiftKind;
   recipientId: string;
   recipientName: string;
+  /** Empty for a photo gift. */
   url: string;
+  /** True when the gift is a photo, served at /api/gifts/:id/photo. */
+  photo?: boolean;
   message: string;
   createdAt: string;
   updatedAt: string;
@@ -154,6 +157,7 @@ export interface GiftReviewItem {
   id: string;
   kind: GiftKind;
   url: string;
+  photo?: boolean;
   message: string;
   flagNote: string | null;
 }
@@ -186,6 +190,7 @@ export interface StageGift {
   opened: boolean;
   senderRevealed: boolean;
   url: string;
+  photo?: boolean;
   message: string;
   sender: RevealedSender;
 }
@@ -210,7 +215,7 @@ export interface RevealConsoleState {
 export interface ReceivedGiftGroup {
   sender: RevealedSender;
   /** Main gift first within the group, then by time sent. */
-  gifts: { id: string; kind: GiftKind; url: string; message: string }[];
+  gifts: { id: string; kind: GiftKind; url: string; photo?: boolean; message: string }[];
 }
 
 /** Someone's received gifts once senders may be shown: main Santa's group first. */

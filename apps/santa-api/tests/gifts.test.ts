@@ -195,6 +195,7 @@ describe("additional gifts", () => {
       "id",
       "kind",
       "message",
+      "photo",
       "url",
     ]);
     const json = JSON.stringify(review.body);

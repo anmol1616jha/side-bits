@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import {
+  MAX_PHOTO_GIFTS,
   PROFILE_PROMPTS,
   formatEventTime,
   giftLinkType,
@@ -16,7 +17,9 @@ import { AppShell } from "../components/app-shell";
 import { Avatar } from "../components/avatar";
 import { EnvelopeReveal } from "../components/envelope-reveal";
 import { Bow, GiftCard, WrapAnimation } from "../components/gift-card";
-import { ApiError, api, send } from "../lib/api";
+import { AuthedPhoto } from "../components/authed-photo";
+import { ApiError, api, giftPhotoPath, send } from "../lib/api";
+import { prepareImage } from "../lib/photos";
 import { useSession } from "../lib/session";
 
 const message = (err: unknown, fallback: string) =>
@@ -284,6 +287,116 @@ function UrlField({
   );
 }
 
+type GiftMode = "link" | "photo";
+
+/** Link or photo: each wrap holds one or the other. */
+function ModeSwitch({ mode, onChange }: { mode: GiftMode; onChange: (mode: GiftMode) => void }) {
+  return (
+    <div
+      role="radiogroup"
+      aria-label="What's inside"
+      className="flex w-fit gap-1 rounded-full bg-(--santa-berry)/8 p-1"
+    >
+      {(
+        [
+          ["link", "🔗 A link"],
+          ["photo", "🖼️ A photo"],
+        ] as const
+      ).map(([value, label]) => (
+        <button
+          key={value}
+          type="button"
+          role="radio"
+          aria-checked={mode === value}
+          onClick={() => onChange(value)}
+          className={`rounded-full px-4 py-1.5 text-sm font-bold transition-colors ${
+            mode === value
+              ? "bg-(--santa-red) text-[#fff] shadow"
+              : "text-(--santa-berry) hover:bg-(--santa-berry)/10"
+          }`}
+        >
+          {label}
+        </button>
+      ))}
+    </div>
+  );
+}
+
+/** One picture per wrap, shrunk in the browser like profile photos (≤ 1.5 MB). */
+function PhotoField({
+  id,
+  src,
+  onChange,
+  used,
+}: {
+  id: string;
+  /** What's shown: a newly chosen picture (data: URL) or the saved one. */
+  src: string | null;
+  onChange: (dataUrl: string) => void;
+  /** Photo gifts already sent, counting this one if it's saved as a photo. */
+  used: number;
+}) {
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function choose(file: File | undefined) {
+    if (!file) return;
+    setBusy(true);
+    setError(null);
+    try {
+      onChange(await prepareImage(file));
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Couldn't use that photo.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div>
+      <label htmlFor={id} className="santa-label">
+        Gift photo
+      </label>
+      <div className="flex items-center gap-3">
+        <div className="grid size-20 shrink-0 place-items-center overflow-hidden rounded-xl bg-[#fff] text-2xl shadow-sm">
+          {src ? (
+            <AuthedPhoto photoId={src} alt="Your gift photo" className="size-full" />
+          ) : (
+            <span aria-hidden="true">🖼️</span>
+          )}
+        </div>
+        <div className="min-w-0">
+          <label
+            className={`santa-btn santa-btn-quiet santa-btn-small cursor-pointer ${busy ? "pointer-events-none opacity-60" : ""}`}
+          >
+            {busy ? "Shrinking…" : src ? "Change photo" : "Choose a photo"}
+            <input
+              id={id}
+              type="file"
+              accept="image/jpeg,image/png,image/webp"
+              className="sr-only"
+              disabled={busy}
+              onChange={(e) => {
+                void choose(e.target.files?.[0]);
+                e.target.value = "";
+              }}
+            />
+          </label>
+          <p
+            className={`mt-1 text-xs ${error ? "font-semibold text-(--santa-red)" : "santa-muted"}`}
+          >
+            {error ??
+              `One picture per gift, shrunk to under 1.5 MB. ${used}/${MAX_PHOTO_GIFTS} photo gifts used.`}
+          </p>
+        </div>
+      </div>
+    </div>
+  );
+}
+
+const photoGiftsUsed = (studio: GiftStudioState) =>
+  [studio.mainGift, ...studio.additionalGifts].filter((g) => g?.photo).length;
+
 function MainGiftPanel({
   studio,
   timeZone,
@@ -298,7 +411,10 @@ function MainGiftPanel({
   onCelebrate: () => void;
 }) {
   const saved = studio.mainGift;
+  const [mode, setMode] = useState<GiftMode>(saved?.photo ? "photo" : "link");
   const [url, setUrl] = useState(saved?.url ?? "");
+  /** A newly chosen picture, not uploaded yet. */
+  const [photo, setPhoto] = useState<string | null>(null);
   const [text, setText] = useState(saved?.message ?? "");
   const [busy, setBusy] = useState(false);
   const [status, setStatus] = useState<{ ok: boolean; text: string } | null>(null);
@@ -340,17 +456,34 @@ function MainGiftPanel({
   }
 
   const recipient = view.recipient;
-  const dirty = url !== (saved?.url ?? "") || text !== (saved?.message ?? "");
+  // The saved picture, re-fetched whenever the gift is re-saved.
+  const savedPhoto =
+    saved?.photo && saved.id
+      ? `${giftPhotoPath(saved.id)}?v=${encodeURIComponent(saved.updatedAt)}`
+      : null;
+  const shownPhoto = photo ?? savedPhoto;
+  const textChanged = text !== (saved?.message ?? "");
+  const dirty =
+    mode === "link"
+      ? url !== (saved?.url ?? "") || textChanged || Boolean(saved?.photo)
+      : photo !== null || !saved?.photo || textChanged;
   const valid =
-    normalizeGiftUrl(url).ok && text.trim().length > 0 && text.length <= studio.messageLimit;
+    (mode === "link" ? normalizeGiftUrl(url).ok : Boolean(shownPhoto)) &&
+    text.trim().length > 0 &&
+    text.length <= studio.messageLimit;
 
   async function save(e: FormEvent) {
     e.preventDefault();
     setBusy(true);
     setStatus(null);
     try {
-      const gift = await api<SentGift>("/api/gifts/main", send("PUT", { url, message: text }));
+      const content = mode === "link" ? { url } : photo ? { photo } : { keepPhoto: true as const };
+      const gift = await api<SentGift>(
+        "/api/gifts/main",
+        send("PUT", { ...content, message: text }),
+      );
       setUrl(gift.url);
+      setPhoto(null);
       setText(gift.message);
       onCelebrate();
       setStatus({
@@ -375,7 +508,17 @@ function MainGiftPanel({
         <FlagNotice note={saved?.flagNote ?? null} />
         {studio.canEditMain ? (
           <>
-            <UrlField id="main-url" value={url} onChange={setUrl} />
+            <ModeSwitch mode={mode} onChange={setMode} />
+            {mode === "link" ? (
+              <UrlField id="main-url" value={url} onChange={setUrl} />
+            ) : (
+              <PhotoField
+                id="main-photo"
+                src={shownPhoto}
+                onChange={setPhoto}
+                used={photoGiftsUsed(studio)}
+              />
+            )}
             <MessageField
               id="main-message"
               value={text}
@@ -418,7 +561,16 @@ function MainGiftPanel({
         <p className="mb-5 text-sm font-semibold text-(--santa-ice)">
           ✨ Live preview: what {recipient.displayName || "they"} will see on Thursday
         </p>
-        <GiftCard url={url} message={text} kind="main" toName={recipient.displayName} />
+        <GiftCard
+          url={mode === "link" ? url : ""}
+          photoSrc={mode === "photo" ? shownPhoto : null}
+          placeholder={
+            mode === "link" ? "Paste a link to see it here" : "Choose a photo to see it here"
+          }
+          message={text}
+          kind="main"
+          toName={recipient.displayName}
+        />
         <p className="mt-3 text-xs text-(--santa-ice)/70">
           Signed &ldquo;Your Secret Santa&rdquo; until the live reveal unmasks you. 🤫
         </p>
@@ -494,7 +646,9 @@ function ExtraGiftsPanel({
   const [people, setPeople] = useState<PublicProfile[] | null>(null);
   const [recipientId, setRecipientId] = useState(initialRecipient);
   const [search, setSearch] = useState("");
+  const [mode, setMode] = useState<GiftMode>("link");
   const [url, setUrl] = useState("");
+  const [photo, setPhoto] = useState<string | null>(null);
   const [text, setText] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -522,7 +676,7 @@ function ExtraGiftsPanel({
   }, [options, search]);
   const valid =
     Boolean(chosen) &&
-    normalizeGiftUrl(url).ok &&
+    (mode === "link" ? normalizeGiftUrl(url).ok : photo !== null) &&
     text.trim().length > 0 &&
     text.length <= studio.messageLimit;
 
@@ -537,7 +691,11 @@ function ExtraGiftsPanel({
     try {
       await api<SentGift>(
         "/api/gifts/additional",
-        send("POST", { recipientId, url, message: text }),
+        send("POST", {
+          recipientId,
+          ...(mode === "link" ? { url } : { photo }),
+          message: text,
+        }),
       );
       onCelebrate();
       setStatus({
@@ -545,6 +703,7 @@ function ExtraGiftsPanel({
         text: chosen ? `Sent! A new box just landed under ${chosen.displayName}'s tree.` : "Sent!",
       });
       setUrl("");
+      setPhoto(null);
       setText("");
       setRecipientId("");
       setConfirming(false);
@@ -653,14 +812,33 @@ function ExtraGiftsPanel({
                 </>
               )}
             </div>
-            <UrlField
-              id="extra-url"
-              value={url}
-              onChange={(v) => {
-                setUrl(v);
+            <ModeSwitch
+              mode={mode}
+              onChange={(m) => {
+                setMode(m);
                 setConfirming(false);
               }}
             />
+            {mode === "link" ? (
+              <UrlField
+                id="extra-url"
+                value={url}
+                onChange={(v) => {
+                  setUrl(v);
+                  setConfirming(false);
+                }}
+              />
+            ) : (
+              <PhotoField
+                id="extra-photo"
+                src={photo}
+                onChange={(v) => {
+                  setPhoto(v);
+                  setConfirming(false);
+                }}
+                used={photoGiftsUsed(studio)}
+              />
+            )}
             <MessageField
               id="extra-message"
               value={text}
@@ -725,7 +903,11 @@ function ExtraGiftsPanel({
           ✨ Live preview, signed with your name
         </p>
         <GiftCard
-          url={url}
+          url={mode === "link" ? url : ""}
+          photoSrc={mode === "photo" ? photo : null}
+          placeholder={
+            mode === "link" ? "Paste a link to see it here" : "Choose a photo to see it here"
+          }
           message={text}
           kind="additional"
           from={meName || "You"}
@@ -767,7 +949,10 @@ function SentList({
           <li key={g.id} className="rounded-xl bg-[#fff]/5 p-3 text-sm">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
-                <p className="font-semibold">To {g.recipientName}</p>
+                <p className="font-semibold">
+                  To {g.recipientName}
+                  {g.photo && <span className="ml-2 text-xs text-(--santa-gold)">🖼️ Photo</span>}
+                </p>
                 <p className="line-clamp-2 text-(--santa-ice)/80 [overflow-wrap:anywhere]">
                   {g.message}
                 </p>

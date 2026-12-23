@@ -19,6 +19,7 @@ interface GiftRow {
   senderId: Types.ObjectId;
   kind: string;
   url: string;
+  photoId?: Types.ObjectId | null;
   message: string;
   createdAt?: Date;
   giftRevealedAt?: Date | null;
@@ -126,6 +127,7 @@ export async function consoleState(open: boolean): Promise<RevealConsoleState> {
       opened: Boolean(g.giftRevealedAt),
       senderRevealed: Boolean(g.senderRevealedAt),
       url: g.url,
+      photo: Boolean(g.photoId),
       message: g.message,
       sender: senders.get(g.senderId.toString()) ?? {
         id: g.senderId.toString(),
@@ -162,6 +164,7 @@ export async function receivedGifts(recipientId: string): Promise<ReceivedGifts 
       id: gift._id.toString(),
       kind: gift.kind as "main" | "additional",
       url: gift.url,
+      photo: Boolean(gift.photoId),
       message: gift.message,
     });
   }

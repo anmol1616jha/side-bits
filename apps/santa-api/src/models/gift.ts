@@ -7,7 +7,10 @@ const giftSchema = new Schema(
     senderId: { type: Schema.Types.ObjectId, required: true, index: true },
     recipientId: { type: Schema.Types.ObjectId, required: true, index: true },
     kind: { type: String, enum: GIFT_KINDS, required: true },
-    url: { type: String, required: true },
+    /** Empty for a photo gift. (Mongoose's `required` would refuse an empty string.) */
+    url: { type: String, default: "" },
+    /** A photo gift's picture, in the `giftphotos` collection. Null for link gifts. */
+    photoId: { type: Schema.Types.ObjectId, default: null },
     message: { type: String, required: true },
     /** HR's private note to the sender that the link didn't open. Cleared when the gift changes. */
     flagNote: { type: String, default: null },

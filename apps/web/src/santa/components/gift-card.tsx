@@ -1,4 +1,10 @@
+"use client";
+
+import { useState } from "react";
 import { GIFT_TYPE_LABELS, giftLinkType, normalizeGiftUrl } from "@side-bits/santa-shared";
+import { giftPhotoPath } from "../lib/api";
+import { AuthedPhoto } from "./authed-photo";
+import { PhotoViewer } from "./photo-viewer";
 
 function host(url: string): string {
   try {
@@ -35,6 +41,16 @@ export function Bow({ size = 64, className = "" }: { size?: number; className?: 
 interface GiftItem {
   url: string;
   message: string;
+  /** A saved gift's id; with `photo`, its picture is loaded from the API. */
+  id?: string;
+  photo?: boolean;
+  /** A picture to show directly (a data: URL before upload), instead of the saved one. */
+  photoSrc?: string | null;
+}
+
+function photoOf(item: GiftItem): string | null {
+  if (item.photoSrc) return item.photoSrc;
+  return item.photo && item.id ? giftPhotoPath(item.id) : null;
 }
 
 /**
@@ -45,6 +61,8 @@ interface GiftItem {
 export function GiftCard({
   url = "",
   message = "",
+  photoSrc = null,
+  placeholder,
   items,
   kind,
   from = "Your Secret Santa",
@@ -56,6 +74,10 @@ export function GiftCard({
 }: {
   url?: string;
   message?: string;
+  /** A photo gift's picture, for a single-gift card (the Gift Studio preview). */
+  photoSrc?: string | null;
+  /** Shown in place of the gift while there's nothing in it yet (the Gift Studio preview). */
+  placeholder?: string;
   /** Several gifts from the same sender, shown on one card. */
   items?: GiftItem[];
   kind: "main" | "additional";
@@ -69,7 +91,7 @@ export function GiftCard({
   /** The gift currently shown by `onOpen`. */
   active?: number;
 }) {
-  const list = items ?? [{ url, message }];
+  const list = items ?? [{ url, message, photoSrc }];
   const main = kind === "main";
   return (
     <article className="santa-giftcard relative rounded-[1.4rem] text-(--santa-ink)">
@@ -98,6 +120,7 @@ export function GiftCard({
             <GiftBody
               key={i}
               item={item}
+              placeholder={placeholder}
               compact={compact || list.length > 1}
               divider={i > 0}
               onOpen={onOpen && (() => onOpen(i))}
@@ -115,12 +138,14 @@ export function GiftCard({
 
 function GiftBody({
   item,
+  placeholder,
   compact,
   divider,
   onOpen,
   active = false,
 }: {
   item: GiftItem;
+  placeholder?: string;
   compact: boolean;
   divider: boolean;
   onOpen?: () => void;
@@ -129,6 +154,7 @@ function GiftBody({
   const normalized = item.url.trim() ? normalizeGiftUrl(item.url) : null;
   const safeUrl = normalized?.ok ? normalized.url : null;
   const type = safeUrl ? giftLinkType(safeUrl) : "link";
+  const photo = photoOf(item);
   return (
     <div className={divider ? "mt-3 border-t border-dashed border-(--santa-berry)/20 pt-3" : ""}>
       <p
@@ -146,28 +172,95 @@ function GiftBody({
           <span className="santa-muted text-base not-italic">Your note will appear here…</span>
         )}
       </p>
-      <div
-        className={`mt-3 flex items-center gap-3 rounded-2xl border bg-[#fff] px-3 py-2 shadow-sm ${
-          active
-            ? "border-(--santa-gold-deep) ring-2 ring-(--santa-gold)"
-            : "border-(--santa-berry)/10"
-        }`}
-      >
-        <span
-          className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--santa-cream) text-xl"
-          aria-hidden="true"
+      {photo ? (
+        <GiftPhoto src={photo} compact={compact} onOpen={onOpen} active={active} />
+      ) : safeUrl || placeholder !== undefined ? (
+        <div
+          className={`mt-3 flex items-center gap-3 rounded-2xl border bg-[#fff] px-3 py-2 shadow-sm ${
+            active
+              ? "border-(--santa-gold-deep) ring-2 ring-(--santa-gold)"
+              : "border-(--santa-berry)/10"
+          }`}
         >
-          {TYPE_ICON[type]}
-        </span>
-        <div className="min-w-0 flex-1">
-          <p className="text-xs font-bold tracking-wider text-(--santa-berry) uppercase">
-            {GIFT_TYPE_LABELS[type]}
-          </p>
-          <p className="santa-muted truncate text-sm">
-            {safeUrl ? host(safeUrl) : "Paste a link to see it here"}
-          </p>
+          <span
+            className="grid size-10 shrink-0 place-items-center rounded-xl bg-(--santa-cream) text-xl"
+            aria-hidden="true"
+          >
+            {TYPE_ICON[type]}
+          </span>
+          <div className="min-w-0 flex-1">
+            <p className="text-xs font-bold tracking-wider text-(--santa-berry) uppercase">
+              {GIFT_TYPE_LABELS[type]}
+            </p>
+            <p className="santa-muted truncate text-sm">{safeUrl ? host(safeUrl) : placeholder}</p>
+          </div>
+          {safeUrl && onOpen ? (
+            <button
+              type="button"
+              onClick={onOpen}
+              aria-pressed={active}
+              className={`santa-btn santa-btn-small shrink-0 ${active ? "santa-btn-gold" : "santa-btn-primary"}`}
+            >
+              {active ? "Showing 👀" : "Show 🎁"}
+            </button>
+          ) : safeUrl ? (
+            <a
+              href={safeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="santa-btn santa-btn-primary santa-btn-small shrink-0"
+            >
+              Open 🎁
+            </a>
+          ) : null}
         </div>
-        {safeUrl && onOpen ? (
+      ) : null}
+    </div>
+  );
+}
+
+/** A photo gift: the picture itself, opening full screen (or on the stage, with `onOpen`). */
+function GiftPhoto({
+  src,
+  compact,
+  onOpen,
+  active,
+}: {
+  src: string;
+  compact: boolean;
+  onOpen?: () => void;
+  active: boolean;
+}) {
+  const [viewing, setViewing] = useState(false);
+  return (
+    <div
+      className={`mt-3 overflow-hidden rounded-2xl border bg-[#fff] shadow-sm ${
+        active
+          ? "border-(--santa-gold-deep) ring-2 ring-(--santa-gold)"
+          : "border-(--santa-berry)/10"
+      }`}
+    >
+      <button
+        type="button"
+        onClick={onOpen ?? (() => setViewing(true))}
+        aria-pressed={onOpen ? active : undefined}
+        className="block w-full cursor-zoom-in"
+        aria-label={onOpen ? "Show this photo" : "Open the photo full screen"}
+      >
+        <AuthedPhoto
+          photoId={src}
+          alt="The gift photo"
+          className={`w-full ${compact ? "h-36" : "h-52"}`}
+        />
+      </button>
+      <div className="flex items-center gap-3 px-3 py-2">
+        <span className="text-xl" aria-hidden="true">
+          🖼️
+        </span>
+        <p className="min-w-0 flex-1 text-xs font-bold tracking-wider text-(--santa-berry) uppercase">
+          A picture for you
+        </p>
+        {onOpen ? (
           <button
             type="button"
             onClick={onOpen}
@@ -176,17 +269,24 @@ function GiftBody({
           >
             {active ? "Showing 👀" : "Show 🎁"}
           </button>
-        ) : safeUrl ? (
-          <a
-            href={safeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+        ) : (
+          <button
+            type="button"
+            onClick={() => setViewing(true)}
             className="santa-btn santa-btn-primary santa-btn-small shrink-0"
           >
-            Open 🎁
-          </a>
-        ) : null}
+            View 🎁
+          </button>
+        )}
       </div>
+      {viewing && (
+        <PhotoViewer
+          photoIds={[src]}
+          start={0}
+          name="Your gift"
+          onClose={() => setViewing(false)}
+        />
+      )}
     </div>
   );
 }

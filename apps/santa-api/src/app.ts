@@ -34,6 +34,8 @@ export function createApp(env: Pick<Env, "allowedOrigins" | "sessionTtlHours">) 
   );
   // Photo uploads are base64 JSON; everything else stays small.
   app.use("/api/me/photos", express.json({ limit: "2.2mb" }));
+  // A gift can carry one photo, so these two get the same allowance.
+  app.use(["/api/gifts/main", "/api/gifts/additional"], express.json({ limit: "2.2mb" }));
   app.use(express.json({ limit: "200kb" }));
 
   app.get("/api/health", (_req, res) => {

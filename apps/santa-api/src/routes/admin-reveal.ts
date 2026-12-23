@@ -69,7 +69,8 @@ export function adminRevealRouter({ siteOrigins }: { siteOrigins: readonly strin
     const id = String(req.params.id);
     if (!/^[a-f0-9]{24}$/i.test(id)) throw new HttpError(404, "Gift not found.");
     const gift = await Gift.findOne({ _id: id, giftRevealedAt: { $ne: null } }, { url: 1 }).lean();
-    if (!gift) throw new HttpError(404, "Gift not found.");
+    // Photo gifts have no link; the stage shows the photo itself.
+    if (!gift?.url) throw new HttpError(404, "Gift not found.");
     res.set("Cache-Control", "private, max-age=600");
     res.json(await linkPreview(gift.url, siteOrigins));
   });
@@ -234,6 +235,7 @@ export function adminRevealRouter({ siteOrigins }: { siteOrigins: readonly strin
         from: name.get(g.senderId.toString()),
         to: name.get(g.recipientId.toString()),
         url: g.url,
+        type: g.photoId ? "photo" : "link",
         message: g.message,
         sentAt: (g.createdAt as Date).toISOString(),
       })),

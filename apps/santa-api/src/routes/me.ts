@@ -28,7 +28,7 @@ async function assertProfileEditable() {
 }
 
 /** Checks the bytes really are the image type they claim to be. */
-function sniffImage(data: Buffer): string | null {
+export function sniffImage(data: Buffer): string | null {
   if (data.length > 3 && data[0] === 0xff && data[1] === 0xd8 && data[2] === 0xff)
     return "image/jpeg";
   if (
