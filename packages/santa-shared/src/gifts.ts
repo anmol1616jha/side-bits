@@ -9,7 +9,7 @@ export type GiftKind = (typeof GIFT_KINDS)[number];
 export const MAX_GIFT_MESSAGE = 2000;
 export const MAX_GIFT_URL = 2000;
 /** The visible pile stops growing here, so it can't turn into a leaderboard. */
-export const MAX_PILE_BOXES = 8;
+export const MAX_PILE_BOXES = 12;
 
 const PRIVATE_HOST =
   /^(localhost|.*\.local|.*\.internal|0\.0\.0\.0|127\.\d+\.\d+\.\d+|10\.\d+\.\d+\.\d+|192\.168\.\d+\.\d+|172\.(1[6-9]|2\d|3[01])\.\d+\.\d+|169\.254\.\d+\.\d+|\[.*\])$/i;

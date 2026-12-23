@@ -12,6 +12,11 @@ const BOXES = [
   { x: 86, y: 38, w: 20, h: 18, body: "#FF9FD0", ribbon: "#2E7D5B" },
   { x: 30, y: 10, w: 26, h: 20, body: "#8F1D2C", ribbon: "#F4C96B" },
   { x: 60, y: 8, w: 24, h: 20, body: "#5FD39A", ribbon: "#8F1D2C" },
+  // Boxes 9-12: smaller ones tucked into the gaps so the pile keeps its size.
+  { x: 2, y: 38, w: 13, h: 14, body: "#F4C96B", ribbon: "#2E7D5B" },
+  { x: 88, y: 22, w: 16, h: 16, body: "#B8323C", ribbon: "#FFF8EA" },
+  { x: 14, y: 16, w: 15, h: 14, body: "#2E7D5B", ribbon: "#F4C96B" },
+  { x: 27, y: 62, w: 18, h: 16, body: "#FF9FD0", ribbon: "#8F1D2C" },
 ];
 
 /**
